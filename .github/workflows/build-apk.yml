@@ -71,7 +71,7 @@ jobs:
           npm install
           npx cap add android
 
-      - name: 6. Cấu hình quyền Camera, Micro & WebRTC cho Android
+      - name: 6. Cấu hình quyền Camera, Micro & giữ sáng màn hình
         run: |
           cat << 'EOF' > patch-android.mjs
           import fs from 'node:fs';
@@ -106,14 +106,11 @@ jobs:
 
           import android.Manifest;
           import android.content.pm.PackageManager;
-          import android.graphics.Color;
           import android.os.Bundle;
           import android.view.WindowManager;
-          import android.webkit.PermissionRequest;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import com.getcapacitor.BridgeActivity;
-          import com.getcapacitor.BridgeWebChromeClient;
           import java.util.ArrayList;
           import java.util.List;
 
@@ -124,18 +121,10 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                  getWindow().setStatusBarColor(Color.parseColor("#08090D"));
-                  getWindow().setNavigationBarColor(Color.parseColor("#08090D"));
                   requestCameraAndAudioPermissions();
 
-                  if (this.bridge != null && this.bridge.getWebView() != null) {
-                      this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
-                      this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
-                          @Override
-                          public void onPermissionRequest(final PermissionRequest request) {
-                              runOnUiThread(() -> request.grant(request.getResources()));
-                          }
-                      });
+                  if (this.getBridge() != null && this.getBridge().getWebView() != null) {
+                      this.getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
                   }
               }
 
