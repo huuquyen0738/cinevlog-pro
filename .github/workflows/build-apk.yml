@@ -1,0 +1,177 @@
+name: Build CineVlog Pro APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Biên dịch CineVlog-Pro.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: 2. Cài đặt Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 3. Cài đặt Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 4. Chuẩn bị thư mục web (www/index.html)
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "cinevlog_pro.html" ]; then
+            cp cinevlog_pro.html www/index.html
+          elif [ ! -f "www/index.html" ]; then
+            echo "❌ Không tìm thấy file index.html! Hãy tải index.html lên repository trước."
+            exit 1
+          fi
+
+      - name: 5. Tạo cấu hình Capacitor Android
+        run: |
+          cat << 'EOF' > package.json
+          {
+            "name": "cinevlog-pro-apk",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^7.4.0",
+              "@capacitor/core": "^7.4.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.4.0"
+            }
+          }
+          EOF
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.cinevlog.pro",
+            "appName": "CineVlog Pro",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            },
+            "android": {
+              "backgroundColor": "#08090d"
+            }
+          }
+          EOF
+
+          npm install
+          npx cap add android
+
+      - name: 6. Cấu hình quyền Camera, Micro & WebRTC cho Android
+        run: |
+          cat << 'EOF' > patch-android.mjs
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const manifestPath = path.resolve('android/app/src/main/AndroidManifest.xml');
+          let manifest = fs.readFileSync(manifestPath, 'utf8');
+
+          const tags = [
+            '<uses-permission android:name="android.permission.INTERNET" />',
+            '<uses-permission android:name="android.permission.CAMERA" />',
+            '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+            '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+            '<uses-feature android:name="android.hardware.camera" android:required="false" />',
+            '<uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />'
+          ];
+
+          for (const tag of tags) {
+            const match = tag.match(/android:name="([^"]+)"/);
+            if (match && !manifest.includes(match[1])) {
+              manifest = manifest.replace('<application', `    ${tag}\n    <application`);
+            }
+          }
+
+          if (!manifest.includes('android:hardwareAccelerated="true"')) {
+            manifest = manifest.replace('<application', '<application\n        android:hardwareAccelerated="true"');
+          }
+          fs.writeFileSync(manifestPath, manifest, 'utf8');
+
+          const mainActivityPath = path.resolve('android/app/src/main/java/com/cinevlog/pro/MainActivity.java');
+          const patchedJava = `package com.cinevlog.pro;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import android.webkit.PermissionRequest;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class MainActivity extends BridgeActivity {
+              private static final int PERMISSION_REQUEST_CODE = 1001;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  getWindow().setStatusBarColor(Color.parseColor("#08090D"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#08090D"));
+                  requestCameraAndAudioPermissions();
+
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                      this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              runOnUiThread(() -> request.grant(request.getResources()));
+                          }
+                      });
+                  }
+              }
+
+              private void requestCameraAndAudioPermissions() {
+                  String[] perms = new String[] {
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.RECORD_AUDIO
+                  };
+                  List<String> needed = new ArrayList<>();
+                  for (String p : perms) {
+                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                          needed.add(p);
+                      }
+                  }
+                  if (!needed.isEmpty()) {
+                      ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), PERMISSION_REQUEST_CODE);
+                  }
+              }
+          }
+          `;
+          fs.writeFileSync(mainActivityPath, patchedJava, 'utf8');
+          EOF
+
+          node patch-android.mjs
+          npx cap sync android
+
+      - name: 7. Biên dịch ra file APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../CineVlog-Pro.apk
+
+      - name: 8. Xuất file CineVlog-Pro.apk để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: CineVlog-Pro-APK
+          path: CineVlog-Pro.apk
+          retention-days: 30
