@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CineVlog Pro — Liquid Glass Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cinema: {
+              bg: '#060609',
+              red: '#FF3B30',
+              amber: '#F5B800',
+              amberBright: '#FFD60A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --glass-blur: 24px;
+      --glass-sat: 195%;
+      --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.04) 55%, rgba(12,12,18,0.45) 100%);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-inset: inset 0 1px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Glass Clarity Modes */
+    #phone-frame.glass-frosted {
+      --glass-blur: 14px;
+      --glass-sat: 140%;
+      --glass-bg: rgba(20, 20, 26, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    #phone-frame.glass-minimal {
+      --glass-blur: 6px;
+      --glass-sat: 110%;
+      --glass-bg: rgba(10, 10, 14, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-inset: none;
+      --glass-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #040406;
+      color: #F4F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Desktop Phone Frame & Mobile Fullscreen */
+    #app-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 25% 15%, rgba(255, 214, 10, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 45%),
+        #040406;
+    }
+
+    #phone-frame {
+      width: 100%;
+      height: 100dvh;
+      background-color: #060609;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s var(--spring);
+    }
+
+    @media (min-width: 640px) {
+      #phone-frame:not(.is-fullscreen) {
+        width: 430px;
+        height: 92vh;
+        max-height: 920px;
+        border-radius: 42px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 36px 100px rgba(0, 0, 0, 0.9), 0 0 0 7px #101015, inset 0 1px 1px rgba(255,255,255,0.18);
+      }
+      #phone-frame.is-fullscreen {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    /* Liquid Glass Surfaces */
+    .lg-pill {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      box-shadow: var(--glass-inset), var(--glass-shadow);
+      overflow: hidden;
+      transition: transform 0.2s var(--spring), border-color 0.25s ease, background 0.25s ease, color 0.2s ease;
+    }
+
+    .lg-pill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.65s var(--spring);
+      pointer-events: none;
+    }
+
+    .lg-pill:hover::before,
+    .lg-pill:active::before {
+      transform: translateX(120%);
+    }
+
+    .lg-pill:active {
+      transform: scale(0.95);
+    }
+
+    .lg-pill-active {
+      background: linear-gradient(145deg, rgba(255, 214, 10, 0.28) 0%, rgba(245, 184, 0, 0.12) 100%);
+      border-color: rgba(255, 214, 10, 0.65);
+      color: #FFD60A;
+      box-shadow: inset 0 1px 1px rgba(255, 240, 180, 0.5), 0 6px 20px rgba(245, 184, 0, 0.22);
+    }
+
+    .lg-drawer {
+      background: linear-gradient(165deg, rgba(28, 28, 36, 0.82) 0%, rgba(12, 12, 16, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 -18px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Spring Drawer Transitions */
+    .spring-sheet {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .spring-sheet .sheet-card {
+      transform: translateY(36px) scale(0.96);
+      filter: blur(8px);
+      transition: transform 0.42s var(--spring), filter 0.32s ease;
+    }
+    .spring-sheet.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .spring-sheet.open .sheet-card {
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Record Button Morph */
+    .rec-btn-outer {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255,255,255,0.4);
+      transition: transform 0.18s var(--spring);
+    }
+    .rec-btn-outer:active { transform: scale(0.92); }
+    .rec-btn-inner {
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #ff6961 0%, #ff3b30 65%, #c91d14 100%);
+      box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rec-btn-outer.recording .rec-btn-inner {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      box-shadow: 0 0 26px rgba(255, 59, 48, 0.85);
+    }
+
+    /* Tally Red Glow Border when recording */
+    #viewfinder-shell.is-recording {
+      box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.85), 0 0 28px rgba(255, 59, 48, 0.35);
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.85); }
+    }
+    .rec-led-blink { animation: recPulse 1s infinite ease-in-out; }
+
+    /* Tap to Focus Box */
+    @keyframes focusPop {
+      0% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+      45% { transform: translate(-50%, -50%) scale(0.94); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .focus-box-anim { animation: focusPop 0.3s var(--spring) forwards; }
+
+    /* Mechanical 8-Blade Cinema Iris */
+    #iris-overlay {
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #iris-overlay.is-closed {
+      pointer-events: auto;
+    }
+    .iris-blade {
+      transform-origin: 200px 200px;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Lens Switch Optical Pulse */
+    #viewfinder-blur-fx {
+      transition: opacity 0.22s ease, backdrop-filter 0.22s ease;
+    }
+
+    /* Custom Color Grading Sliders */
+    input[type="range"].grade-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    input[type="range"].grade-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid rgba(0,0,0,0.4);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.35);
+    }
+    .slider-temp { background: linear-gradient(90deg, #38bdf8 0%, #e2e8f0 50%, #f59e0b 100%); }
+    .slider-tint { background: linear-gradient(90deg, #06b6d4 0%, #e2e8f0 50%, #be123c 100%); }
+    .slider-sat  { background: linear-gradient(90deg, #52525b 0%, #a1a1aa 50%, #f43f5e 100%); }
+    .slider-con  { background: linear-gradient(90deg, #3f3f46 0%, #a1a1aa 50%, #ffffff 100%); }
+    .slider-amber { background: linear-gradient(90deg, rgba(255,255,255,0.15) 0%, #FFD60A 100%); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #ruler-viewport { touch-action: none; cursor: grab; }
+    #ruler-viewport:active { cursor: grabbing; }
+    #teleprompter-input { user-select: text; -webkit-user-select: text; }
+  </style>
+</head>
+<body>
+  <div id="app-wrapper">
+    <div id="phone-frame">
+
+      <!-- ==================== TOP STATUS BAR (LIQUID GLASS) ==================== -->
+      <header class="flex items-center justify-between px-3 pt-2.5 pb-1.5 z-30 shrink-0 gap-1.5">
+        <!-- Left: Timecode + Iris Standby + Fullscreen -->
+        <div class="flex items-center gap-1.5">
+          <div id="timecode-pill" class="lg-pill rounded-full px-2.5 py-1 flex items-center gap-1.5">
+            <span id="rec-led" class="w-2 h-2 rounded-full bg-zinc-400 transition-colors"></span>
+            <span id="timecode-text" class="tabular-nums text-[11px] font-semibold tracking-wider text-white">00:00:00</span>
+          </div>
+
+          <!-- Mechanical Iris Standby Button -->
+          <button id="btn-iris-standby" title="Đóng / Mở lá khẩu ống kính" class="lg-pill rounded-full w-7 h-7 flex items-center justify-center text-zinc-200 hover:text-amber-300">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/>
+            </svg>
+          </button>
+
+          <!-- Desktop Fullscreen Toggle -->
+          <button id="btn-fullscreen" title="Phóng toàn màn hình" class="hidden sm:flex lg-pill rounded-full w-7 h-7 items-center justify-center text-zinc-300 hover:text-white">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right: Quality Badge + Stereo VU + Settings -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-quality-badge" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-bold tabular-nums text-amber-300 flex items-center gap-1">
+            <span id="quality-badge-text">1080P • 60 • PRO</span>
+          </button>
+
+          <!-- Stereo VU Meter -->
+          <div class="lg-pill rounded-full px-2 py-1 flex flex-col gap-[2px] justify-center h-[26px]" title="Âm lượng Stereo">
+            <div class="flex items-center gap-1">
+              <span class="text-[7px] text-zinc-300 font-mono leading-none">L</span>
+              <div class="w-8 h-[3px] bg-black/50 rounded-full overflow-hidden">
+                <div id="vu-left" class="h-full w-1/4 rounded-full transition-all duration-75" style="background: linear-gradient(90deg, #22c55e 0%, #eab308 72%, #ef4444 100%);"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[7px] text-zinc-300 font-mono leading-none">R</span>
+              <div class="w-8 h-[3px] bg-black/50 rounded-full overflow-hidden">
+                <div id="vu-right" class="h-full w-1/3 rounded-full transition-all duration-75" style="background: linear-gradient(90deg, #22c55e 0%, #eab308 72%, #ef4444 100%);"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-settings" title="Cài đặt Pro" class="lg-pill rounded-full w-7 h-7 flex items-center justify-center text-zinc-200 hover:text-amber-300">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN VIEWFINDER ==================== -->
+      <main id="viewfinder-shell" class="relative flex-1 mx-2.5 my-0.5 rounded-[26px] overflow-hidden bg-black border border-white/15 shadow-2xl transition-shadow duration-300">
+        <!-- Hidden Video Source -->
+        <video id="camera-video" class="hidden" autoplay playsinline muted></video>
+
+        <!-- Layer 1: WebGL Real-time DSP & 3D LUT Canvas (MediaRecorder records THIS) -->
+        <canvas id="gl-canvas" class="w-full h-full block object-cover"></canvas>
+
+        <!-- Layer 2: HUD & Analytics Overlay Canvas (Grid, Aspect, Zebra, Peaking, Leveler) -->
+        <canvas id="overlay-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-10"></canvas>
+
+        <!-- Optical Blur Transition Pulse -->
+        <div id="viewfinder-blur-fx" class="pointer-events-none absolute inset-0 z-20 opacity-0 backdrop-blur-md bg-black/20"></div>
+
+        <!-- Top-Left Viewfinder: Source Toggle + Tele Hardware Badge -->
+        <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 max-w-[65%]">
+          <button id="btn-source-toggle" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold flex items-center gap-1.5 text-white">
+            <span id="source-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="source-label">Demo Studio</span>
+          </button>
+
+          <button id="btn-lens-hw" class="lg-pill rounded-full px-2 py-1 text-[9px] font-mono font-bold text-sky-300 flex items-center gap-1">
+            <span id="lens-hw-badge">DIGITAL • 24mm</span>
+          </button>
+        </div>
+
+        <!-- Floating Liquid Glass AI Director Button (Right Edge) -->
+        <button id="btn-ai-fab" title="AI Đạo diễn gợi ý Setting" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 lg-pill rounded-2xl p-2 flex flex-col items-center gap-0.5 text-amber-300 border-amber-400/40 shadow-[0_0_24px_rgba(255,214,10,0.22)]">
+          <span class="text-sm leading-none">✨</span>
+          <span class="text-[8px] font-mono font-bold tracking-wider">AI</span>
+        </button>
+
+        <!-- Top-Right Viewfinder: Real-time RGB/Luma Histogram -->
+        <div id="histogram-box" class="absolute top-3 right-3 z-20 lg-pill rounded-xl p-1.5 hidden">
+          <canvas id="histogram-canvas" width="96" height="44" class="block rounded"></canvas>
+          <div class="flex justify-between text-[8px] font-mono text-zinc-300 mt-0.5 px-0.5">
+            <span>0</span><span>HISTO</span><span>255</span>
+          </div>
+        </div>
+
+        <!-- Tap-to-Focus Reticle -->
+        <div id="focus-reticle" class="pointer-events-none absolute z-20 hidden" style="left:50%; top:50%;">
+          <div class="w-16 h-16 border-[1.5px] border-amber-400 rounded-xl relative shadow-[0_0_16px_rgba(255,214,10,0.45)]">
+            <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-[1.5px] h-2 bg-amber-400"></div>
+            <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-[1.5px] h-2 bg-amber-400"></div>
+            <div class="absolute -left-1 top-1/2 -translate-y-1/2 h-[1.5px] w-2 bg-amber-400"></div>
+            <div class="absolute -right-1 top-1/2 -translate-y-1/2 h-[1.5px] w-2 bg-amber-400"></div>
+            <span id="focus-reticle-label" class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold text-amber-300 bg-black/75 px-1.5 py-0.5 rounded-md whitespace-nowrap">AF</span>
+          </div>
+        </div>
+
+        <!-- Integrated Liquid Glass Teleprompter -->
+        <div id="teleprompter-panel" class="absolute top-12 left-3 right-3 z-30 lg-drawer rounded-2xl p-2.5 hidden flex-col gap-2">
+          <div class="flex items-center justify-between text-[10px] gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-amber-300 font-bold">NHẮC CHỮ</span>
+              <button id="tp-play-btn" class="px-2 py-0.5 rounded-full bg-amber-400 text-black font-bold">Chạy</button>
+              <button id="tp-reset-btn" class="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200">Đầu</button>
+              <button id="tp-edit-btn" class="px-2 py-0.5 rounded-full bg-white/10 text-zinc-200">Sửa</button>
+            </div>
+            <div class="flex items-center gap-2 text-zinc-300">
+              <label class="flex items-center gap-1"><span>Tốc</span><input id="tp-speed" type="range" min="1" max="10" value="3" class="w-10 accent-amber-400" /></label>
+              <label class="flex items-center gap-1"><span>Cỡ</span><input id="tp-size" type="range" min="12" max="24" value="15" class="w-10 accent-amber-400" /></label>
+            </div>
+          </div>
+          <div id="tp-scroll-container" class="h-24 overflow-y-auto no-scrollbar text-center px-2 py-1 leading-relaxed text-white font-medium" style="font-size:15px;">
+            <p id="tp-text-display" class="whitespace-pre-line pb-16">Xin chào mọi người, chào mừng các bạn đến với CineVlog Pro Liquid Glass!
+Hôm nay mình sẽ thử quay Vlog với bộ lọc màu 3D LUT trực tiếp và ống kính Tele siêu nét.
+Hãy giữ ánh mắt tự nhiên vào ống kính và tận hưởng chất lượng hình ảnh điện ảnh nhé!</p>
+          </div>
+          <textarea id="teleprompter-input" class="hidden w-full h-24 bg-black/60 text-white text-xs p-2 rounded-xl border border-white/20 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+        </div>
+
+        <!-- Lens Switch Floating Focal Banner -->
+        <div id="lens-banner" class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 lg-pill rounded-2xl px-4 py-2 text-center opacity-0 scale-90 transition-all duration-200">
+          <div id="lens-banner-mm" class="text-sm font-bold font-mono text-amber-300">77mm TELE</div>
+          <div id="lens-banner-sub" class="text-[10px] text-zinc-300 font-mono">f/2.8 • 3.0x</div>
+        </div>
+
+        <!-- Active Live Badges (LUT / Color / Zebra / Peaking) -->
+        <div id="active-badges" class="pointer-events-none absolute bottom-14 left-3 z-20 flex flex-wrap gap-1"></div>
+
+        <!-- Floating Liquid Glass Multi-Lens & Continuous Zoom Selector -->
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 w-[92%] max-w-[340px]">
+          <!-- Continuous Zoom Slider (toggles when tapping current zoom or dragging) -->
+          <div id="zoom-slider-wrap" class="lg-pill rounded-full px-3 py-1.5 w-full hidden items-center gap-2">
+            <span class="text-[10px] font-mono text-zinc-300">0.5x</span>
+            <input id="zoom-continuous" type="range" min="0.5" max="10" step="0.1" value="1" class="grade-slider slider-amber flex-1" />
+            <span id="zoom-continuous-val" class="text-[10px] font-mono font-bold text-amber-300 w-9 text-right">1.0x</span>
+          </div>
+
+          <div class="lg-pill rounded-full px-1.5 py-1 flex items-center gap-0.5">
+            <button data-zoom="0.5" data-mm="13mm" data-label="ULTRA-WIDE" class="lens-btn px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums text-zinc-200">0.5x</button>
+            <button data-zoom="1"   data-mm="24mm" data-label="WIDE"       class="lens-btn px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-amber-400 text-black">1x</button>
+            <button data-zoom="2"   data-mm="50mm" data-label="PORTRAIT"   class="lens-btn px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums text-zinc-200">2x</button>
+            <button data-zoom="3"   data-mm="77mm" data-label="TELE"       class="lens-btn px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums text-zinc-200">3x</button>
+            <button data-zoom="5"   data-mm="120mm" data-label="SUPER TELE" class="lens-btn px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums text-zinc-200">5x</button>
+            <button id="btn-toggle-zoom-slider" title="Kéo zoom mượt đến 10x" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono text-amber-300 hover:bg-white/10">±</button>
+          </div>
+        </div>
+
+        <!-- Mechanical 8-Blade Cinema Iris Overlay -->
+        <div id="iris-overlay" class="absolute inset-0 z-40 flex items-center justify-center">
+          <svg id="iris-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <defs>
+              <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22222c"/>
+                <stop offset="50%" stop-color="#111116"/>
+                <stop offset="100%" stop-color="#07070a"/>
+              </linearGradient>
+            </defs>
+            <g id="iris-blades-group"></g>
+          </svg>
+          <div id="iris-standby-label" class="absolute flex flex-col items-center gap-1 opacity-0 transition-opacity duration-300 pointer-events-none">
+            <div class="text-xs font-mono font-bold tracking-[0.25em] text-amber-300">CINEVLOG PRO</div>
+            <div class="text-[10px] text-zinc-400">ĐÃ ĐÓNG LÁ KHẨU • CHẠM ĐỂ MỞ</div>
+          </div>
+        </div>
+
+        <!-- Mechanical Photo Shutter Flash -->
+        <div id="snapshot-flash" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-150 z-50"></div>
+      </main>
+
+      <!-- ==================== PRO CONTROL DECK (LIQUID GLASS) ==================== -->
+      <section class="shrink-0 pt-2 pb-3 px-2.5 flex flex-col gap-2 z-30">
+
+        <!-- 1. Sub-Toolbar (Tools) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button id="tool-ai" class="lg-pill lg-pill-active rounded-full px-2.5 py-1 text-[10px] font-bold shrink-0">✨ AI Gợi ý</button>
+          <button id="tool-framing" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-emerald-300 shrink-0">🖼️ Khung: Full</button>
+          <button id="tool-color" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-amber-300 shrink-0">🎨 Màu sắc</button>
+          <button id="tool-lut" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold text-sky-300 shrink-0">🎞️ LUT Studio</button>
+          <button id="tool-grid" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Lưới: Tắt</button>
+          <button id="tool-histo" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Histogram</button>
+          <button id="tool-zebra" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Zebra</button>
+          <button id="tool-peaking" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Peaking</button>
+          <button id="tool-horizon" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Cân bằng</button>
+          <button id="tool-teleprompter" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-medium text-zinc-200 shrink-0">Nhắc chữ</button>
+        </div>
+
+        <!-- 2. Parameter Strip (ISO, TỐC, EV, WB, FOCUS, LUT) -->
+        <div class="grid grid-cols-6 gap-1">
+          <button data-param="iso" class="param-btn lg-pill lg-pill-active rounded-xl py-1.5 px-1 flex flex-col items-center justify-center">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">ISO</span>
+            <span id="val-iso" class="tabular-nums text-[10px] font-bold mt-0.5">AUTO</span>
+          </button>
+          <button data-param="shutter" class="param-btn lg-pill rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-zinc-200">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">TỐC</span>
+            <span id="val-shutter" class="tabular-nums text-[10px] font-bold mt-0.5">1/60</span>
+          </button>
+          <button data-param="ev" class="param-btn lg-pill rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-zinc-200">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">EV</span>
+            <span id="val-ev" class="tabular-nums text-[10px] font-bold mt-0.5">0.0</span>
+          </button>
+          <button data-param="wb" class="param-btn lg-pill rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-zinc-200">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">WB</span>
+            <span id="val-wb" class="tabular-nums text-[10px] font-bold mt-0.5">5600K</span>
+          </button>
+          <button data-param="focus" class="param-btn lg-pill rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-zinc-200">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">FOCUS</span>
+            <span id="val-focus" class="tabular-nums text-[10px] font-bold mt-0.5">AF</span>
+          </button>
+          <button id="btn-param-lut" class="lg-pill rounded-xl py-1.5 px-1 flex flex-col items-center justify-center text-sky-300">
+            <span class="text-[8px] font-semibold tracking-wider opacity-75">LUT</span>
+            <span id="val-lut" class="tabular-nums text-[10px] font-bold mt-0.5 truncate max-w-full">709</span>
+          </button>
+        </div>
+
+        <!-- 3. Precision Ruler / Dial Wheel + AUTO/MAN -->
+        <div class="flex items-center gap-2">
+          <div id="ruler-viewport" class="relative flex-1 h-11 lg-pill rounded-xl overflow-hidden flex items-center justify-center">
+            <canvas id="ruler-canvas" class="w-full h-full block"></canvas>
+            <div class="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-amber-400 shadow-[0_0_10px_rgba(255,214,10,0.9)]"></div>
+            <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-amber-400"></div>
+            <div id="ruler-readout" class="pointer-events-none absolute top-1 left-2 text-[9px] font-mono text-amber-300 font-semibold">ISO: AUTO</div>
+          </div>
+
+          <button id="btn-auto-man" class="lg-pill rounded-xl h-11 px-3 flex flex-col items-center justify-center text-[10px] font-bold tracking-wide text-amber-300 shrink-0">
+            <span id="auto-man-text">AUTO</span>
+          </button>
+        </div>
+
+        <!-- 4. Main Action Row -->
+        <div class="flex items-center justify-between px-2 pt-0.5">
+          <!-- Gallery -->
+          <button id="btn-gallery" class="relative w-12 h-12 rounded-2xl lg-pill overflow-hidden flex items-center justify-center">
+            <img id="gallery-thumb" class="w-full h-full object-cover hidden" alt="Media" />
+            <svg id="gallery-empty-icon" class="w-5 h-5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span id="gallery-count" class="hidden absolute -top-0.5 -right-0.5 bg-amber-400 text-black text-[9px] font-bold px-1.5 rounded-full tabular-nums">0</span>
+          </button>
+
+          <!-- Record + Pause -->
+          <div class="flex items-center gap-3">
+            <button id="btn-pause" class="hidden w-10 h-10 rounded-full lg-pill items-center justify-center text-white" title="Tạm dừng / Tiếp tục">
+              <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              <svg id="icon-resume" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button id="btn-record" class="rec-btn-outer" title="Quay phim">
+              <div class="rec-btn-inner"></div>
+            </button>
+          </div>
+
+          <!-- Snapshot + Flip Camera -->
+          <div class="flex items-center gap-2">
+            <button id="btn-snapshot" class="w-10 h-10 rounded-full lg-pill flex items-center justify-center text-zinc-100 hover:text-amber-300" title="Chụp ảnh (PNG)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </button>
+            <button id="btn-flip" class="w-10 h-10 rounded-full lg-pill flex items-center justify-center text-zinc-100 hover:text-amber-300" title="Đổi camera Trước / Sau">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DRAWER 1: LIVE COLOR GRADING ==================== -->
+      <div id="color-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/45 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full rounded-t-[30px] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Chỉnh Màu Trực Tiếp (Live Grading)</h2>
+              <p class="text-[11px] text-zinc-400">Áp dụng trực tiếp lên khung ngắm & video quay</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-ab-compare" class="lg-pill rounded-full px-2.5 py-1 text-[10px] font-bold text-amber-300">Giữ A/B</button>
+              <button data-close="color-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+            </div>
+          </div>
+
+          <!-- Temperature: Cold - Warm -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200 font-medium">Lạnh – Ấm (Temperature)</span>
+              <span id="lbl-temp" class="tabular-nums text-amber-300 font-semibold">0 (5600K)</span>
+            </div>
+            <input id="inp-temp" type="range" min="-100" max="100" value="0" class="grade-slider slider-temp w-full" />
+          </div>
+
+          <!-- Tint: Cyan - Magenta -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200 font-medium">Lục lam – Đỏ sẫm (Tint)</span>
+              <span id="lbl-tint" class="tabular-nums text-sky-300 font-semibold">0</span>
+            </div>
+            <input id="inp-tint" type="range" min="-100" max="100" value="0" class="grade-slider slider-tint w-full" />
+          </div>
+
+          <!-- Saturation -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200 font-medium">Bão hòa (Saturation)</span>
+              <span id="lbl-sat" class="tabular-nums text-rose-300 font-semibold">100%</span>
+            </div>
+            <input id="inp-sat" type="range" min="0" max="200" value="100" class="grade-slider slider-sat w-full" />
+          </div>
+
+          <!-- Contrast -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200 font-medium">Tương phản (Contrast)</span>
+              <span id="lbl-con" class="tabular-nums text-zinc-200 font-semibold">100%</span>
+            </div>
+            <input id="inp-con" type="range" min="50" max="150" value="100" class="grade-slider slider-con w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-reset-color" class="lg-pill rounded-xl py-2 text-xs font-semibold text-zinc-200">Reset màu</button>
+            <button id="btn-save-color-lut" class="lg-pill lg-pill-active rounded-xl py-2 text-xs font-bold">Lưu thành LUT mới</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 2: LUT STUDIO ==================== -->
+      <div id="lut-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/50 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full max-h-[82%] rounded-t-[30px] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">LUT Studio (3D LUT WebGL)</h2>
+              <p class="text-[11px] text-zinc-400">Nhập file .cube hoặc trích xuất màu từ ảnh mẫu</p>
+            </div>
+            <button data-close="lut-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+
+          <!-- Import Actions -->
+          <div class="grid grid-cols-2 gap-2">
+            <label class="lg-pill rounded-xl py-2 px-3 text-center text-xs font-semibold text-amber-300 cursor-pointer">
+              + Thêm file .CUBE
+              <input id="file-cube-input" type="file" accept=".cube" class="hidden" />
+            </label>
+            <label class="lg-pill rounded-xl py-2 px-3 text-center text-xs font-semibold text-sky-300 cursor-pointer">
+              + Tạo LUT từ Ảnh
+              <input id="file-photo-lut-input" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- LUT Intensity -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200 font-medium">Cường độ LUT (Intensity)</span>
+              <span id="lbl-lut-intensity" class="tabular-nums text-amber-300 font-bold">100%</span>
+            </div>
+            <input id="inp-lut-intensity" type="range" min="0" max="100" value="100" class="grade-slider slider-amber w-full" />
+          </div>
+
+          <!-- LUT Grid -->
+          <div id="lut-grid" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar max-h-64 pb-2"></div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 3: VIDEO QUALITY MODE ==================== -->
+      <div id="quality-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/50 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full rounded-t-[30px] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Chế Độ Chất Lượng Video</h2>
+              <p id="quality-est-text" class="text-[11px] text-amber-300 font-mono">Ước tính: ~120 MB / phút</p>
+            </div>
+            <button data-close="quality-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+
+          <!-- Resolution -->
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Độ phân giải</div>
+            <div class="grid grid-cols-4 gap-1.5" id="q-res-group">
+              <button data-res="720p"  class="q-res-btn lg-pill rounded-xl py-2 text-xs font-bold">720p</button>
+              <button data-res="1080p" class="q-res-btn lg-pill lg-pill-active rounded-xl py-2 text-xs font-bold">1080p</button>
+              <button data-res="2K"    class="q-res-btn lg-pill rounded-xl py-2 text-xs font-bold">2K</button>
+              <button data-res="4K"    class="q-res-btn lg-pill rounded-xl py-2 text-xs font-bold">4K</button>
+            </div>
+          </div>
+
+          <!-- FPS -->
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Tốc độ khung hình (FPS)</div>
+            <div class="grid grid-cols-3 gap-1.5" id="q-fps-group">
+              <button data-fps="24" class="q-fps-btn lg-pill rounded-xl py-2 text-xs font-bold">24 FPS <span class="block text-[9px] font-normal opacity-75">Điện ảnh</span></button>
+              <button data-fps="30" class="q-fps-btn lg-pill rounded-xl py-2 text-xs font-bold">30 FPS <span class="block text-[9px] font-normal opacity-75">Vlog</span></button>
+              <button data-fps="60" class="q-fps-btn lg-pill lg-pill-active rounded-xl py-2 text-xs font-bold">60 FPS <span class="block text-[9px] font-normal opacity-75">Siêu mượt</span></button>
+            </div>
+          </div>
+
+          <!-- Bitrate -->
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Mức Bitrate</div>
+            <div class="grid grid-cols-3 gap-1.5" id="q-bit-group">
+              <button data-bit="8000000"  class="q-bit-btn lg-pill rounded-xl py-2 text-xs font-bold">8 Mbps <span class="block text-[9px] font-normal opacity-75">Tiêu chuẩn</span></button>
+              <button data-bit="16000000" class="q-bit-btn lg-pill lg-pill-active rounded-xl py-2 text-xs font-bold">16 Mbps <span class="block text-[9px] font-normal opacity-75">Cao</span></button>
+              <button data-bit="32000000" class="q-bit-btn lg-pill rounded-xl py-2 text-xs font-bold">32 Mbps <span class="block text-[9px] font-normal opacity-75">Pro</span></button>
+            </div>
+          </div>
+
+          <!-- Codec / MIME -->
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-zinc-300">Định dạng / Codec</span>
+            <select id="q-codec-select" class="bg-black/60 border border-white/20 rounded-xl px-2.5 py-1.5 text-xs text-amber-300 focus:outline-none"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 4: HARDWARE LENS SELECTOR ==================== -->
+      <div id="lens-hw-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/50 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full rounded-t-[30px] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Ống Kính Phần Cứng & Tele</h2>
+              <p id="hw-zoom-cap-text" class="text-[11px] text-sky-300">Đang kiểm tra phần cứng camera...</p>
+            </div>
+            <button data-close="lens-hw-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+          <div id="hw-lens-list" class="flex flex-col gap-2 max-h-56 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 5: PRO SETTINGS ==================== -->
+      <div id="settings-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/55 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full max-h-[82%] rounded-t-[30px] p-4 flex flex-col gap-3 overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Cài đặt CineVlog Pro</h2>
+              <p class="text-[11px] text-zinc-400">Liquid Glass, Âm thanh cơ học & Công cụ quay</p>
+            </div>
+            <button data-close="settings-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+
+          <!-- Glass Clarity -->
+          <div>
+            <div class="text-xs text-zinc-200 mb-1.5">Hiệu ứng Kính Lỏng (Glass Clarity)</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-glass="liquid"  class="glass-mode-btn lg-pill lg-pill-active rounded-xl py-1.5 text-xs font-semibold">Liquid</button>
+              <button data-glass="frosted" class="glass-mode-btn lg-pill rounded-xl py-1.5 text-xs font-semibold">Frosted</button>
+              <button data-glass="minimal" class="glass-mode-btn lg-pill rounded-xl py-1.5 text-xs font-semibold">Minimal</button>
+            </div>
+          </div>
+
+          <!-- Mechanical Sound FX -->
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-200">Âm thanh cơ học (Shutter / Iris / REC)</div>
+              <div class="text-[10px] text-zinc-400">Tổng hợp bằng Web Audio API</div>
+            </div>
+            <input id="set-sfx" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+          </div>
+
+          <!-- EIS -->
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-zinc-200">Ổn định hình ảnh (EIS)</div>
+              <div class="text-[10px] text-zinc-400">Chống rung điện tử khi quay cầm tay</div>
+            </div>
+            <input id="set-eis" type="checkbox" class="w-4 h-4 accent-amber-400" />
+          </div>
+
+          <!-- Zebra Threshold -->
+          <div class="flex flex-col gap-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-200">Ngưỡng Zebra cháy sáng</span>
+              <span id="set-zebra-val" class="tabular-nums text-amber-300">90%</span>
+            </div>
+            <input id="set-zebra" type="range" min="70" max="100" value="90" class="grade-slider slider-amber w-full" />
+          </div>
+
+          <!-- GitHub Pages & Personal Gemini API Key -->
+          <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+            <div class="text-xs font-semibold text-amber-300">Triển khai GitHub Pages & Gemini API</div>
+            <div class="flex gap-1.5">
+              <input id="set-api-key" type="password" placeholder="Nhập Gemini API Key cá nhân (tùy chọn)..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+              <button id="btn-save-api-key" class="lg-pill rounded-xl px-3 py-1.5 text-[11px] font-bold text-amber-300 shrink-0">Lưu</button>
+            </div>
+            <button id="btn-export-github" class="lg-pill rounded-xl py-2 text-xs font-semibold text-sky-300 flex items-center justify-center gap-1.5">
+              <span>⬇️ Xuất file index.html (Sẵn sàng đẩy lên GitHub)</span>
+            </button>
+          </div>
+
+          <button id="btn-reset-all" class="mt-1 w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold">
+            Đặt lại tất cả thông số mặc định
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 7: AI DIRECTOR (AI GỢI Ý SETTING) ==================== -->
+      <div id="ai-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/55 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full max-h-[86%] rounded-t-[30px] p-4 flex flex-col gap-3 overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5"><span>✨</span> AI Đạo Diễn (Gợi Ý Setting)</h2>
+              <p class="text-[11px] text-zinc-400">Phân tích ánh sáng & màu sắc khung hình bằng Gemini AI</p>
+            </div>
+            <button data-close="ai-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+
+          <!-- Source preview -->
+          <div class="flex items-center justify-between gap-2 bg-black/35 border border-white/10 rounded-2xl p-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="ai-source-thumb" class="w-12 h-9 rounded-lg object-cover bg-zinc-900 border border-white/15 shrink-0" alt="Khung phân tích" />
+              <div class="min-w-0">
+                <div id="ai-source-title" class="text-[11px] font-bold text-white truncate">Khung hình Camera trực tiếp</div>
+                <div id="ai-source-sub" class="text-[10px] text-zinc-400">Tự động chụp mẫu khi nhấn phân tích</div>
+              </div>
+            </div>
+            <button id="btn-ai-use-live" class="hidden lg-pill rounded-lg px-2 py-1 text-[10px] font-semibold text-amber-300 shrink-0">Dùng Live</button>
+          </div>
+
+          <!-- Scene Presets -->
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Mục tiêu quay</div>
+            <div class="flex flex-wrap gap-1.5" id="ai-preset-group">
+              <button data-preset="Vlog ngoài trời" class="ai-preset-btn lg-pill lg-pill-active rounded-full px-2.5 py-1 text-[10px] font-semibold">Vlog ngoài trời</button>
+              <button data-preset="Phỏng vấn trong nhà" class="ai-preset-btn lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold">Phỏng vấn trong nhà</button>
+              <button data-preset="Phố đêm điện ảnh" class="ai-preset-btn lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold">Phố đêm điện ảnh</button>
+              <button data-preset="Quán cà phê ấm" class="ai-preset-btn lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold">Quán cà phê ấm</button>
+              <button data-preset="Review sản phẩm" class="ai-preset-btn lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold">Review sản phẩm</button>
+              <button data-preset="Du lịch" class="ai-preset-btn lg-pill rounded-full px-2.5 py-1 text-[10px] font-semibold">Du lịch</button>
+            </div>
+          </div>
+
+          <!-- Custom Prompt -->
+          <div class="flex gap-1.5">
+            <input id="ai-custom-prompt" type="text" placeholder="Mô tả thêm (VD: tông phim Nhật, ánh sáng dịu)..." class="flex-1 bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400" />
+            <button id="btn-ai-analyze" class="lg-pill lg-pill-active rounded-xl px-3.5 py-2 text-xs font-bold shrink-0 flex items-center gap-1.5">
+              <span id="ai-btn-text">Phân tích</span>
+            </button>
+          </div>
+
+          <!-- AI Result Comparison Card -->
+          <div id="ai-result-card" class="hidden flex-col gap-2.5 bg-white/[0.04] border border-amber-400/30 rounded-2xl p-3">
+            <div class="flex items-center justify-between">
+              <span id="ai-engine-badge" class="text-[10px] font-mono font-bold text-amber-300">GEMINI AI DIRECTOR</span>
+              <button id="btn-ai-apply-all" class="px-3 py-1 rounded-full bg-amber-400 text-black text-[11px] font-bold shadow">Áp dụng tất cả (1 chạm)</button>
+            </div>
+
+            <div id="ai-advice-text" class="text-xs text-zinc-200 leading-relaxed bg-black/35 rounded-xl p-2.5 border border-white/10"></div>
+
+            <!-- Comparison Grid -->
+            <div id="ai-compare-grid" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono"></div>
+
+            <!-- Partial Apply Buttons -->
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button id="btn-ai-apply-exp" class="lg-pill rounded-xl py-1.5 text-[10px] font-semibold text-zinc-100">Chỉ Phơi sáng</button>
+              <button id="btn-ai-apply-color" class="lg-pill rounded-xl py-1.5 text-[10px] font-semibold text-sky-300">Chỉ Màu & LUT</button>
+              <button id="btn-ai-apply-frame" class="lg-pill rounded-xl py-1.5 text-[10px] font-semibold text-emerald-300">Chỉ Khung hình</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 8: FRAMING & FRAME PICKER STUDIO ==================== -->
+      <div id="framing-sheet" class="spring-sheet absolute inset-0 z-50 bg-black/55 flex items-end justify-center">
+        <div class="sheet-card lg-drawer w-full max-h-[86%] rounded-t-[30px] p-4 flex flex-col gap-3 overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Chọn Khung Hình & Khung Ảnh</h2>
+              <p class="text-[11px] text-zinc-400">Tỷ lệ khung điện ảnh, Lưới bố cục & Filmstrip chọn ảnh</p>
+            </div>
+            <button data-close="framing-sheet" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+
+          <!-- Aspect Ratio Selector -->
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Tỷ lệ khung hình (Aspect Ratio)</div>
+            <div class="grid grid-cols-4 gap-1.5" id="aspect-btn-group">
+              <button data-aspect="full"   class="aspect-btn lg-pill lg-pill-active rounded-xl py-1.5 text-[10px] font-bold">Full<span class="block text-[8px] font-normal opacity-70">Tràn viền</span></button>
+              <button data-aspect="16:9"   class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">16:9<span class="block text-[8px] font-normal opacity-70">YouTube</span></button>
+              <button data-aspect="9:16"   class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">9:16<span class="block text-[8px] font-normal opacity-70">TikTok</span></button>
+              <button data-aspect="2.39:1" class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">2.39:1<span class="block text-[8px] font-normal opacity-70">Cinema</span></button>
+              <button data-aspect="4:5"    class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">4:5<span class="block text-[8px] font-normal opacity-70">Instagram</span></button>
+              <button data-aspect="4:3"    class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">4:3<span class="block text-[8px] font-normal opacity-70">Retro</span></button>
+              <button data-aspect="1:1"    class="aspect-btn lg-pill rounded-xl py-1.5 text-[10px] font-bold">1:1<span class="block text-[8px] font-normal opacity-70">Vuông</span></button>
+            </div>
+          </div>
+
+          <!-- Mask Opacity & Composition Grid -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="text-[11px] text-zinc-400 mb-1">Độ mờ khung cắt</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-mask="0.5"  class="mask-btn lg-pill rounded-lg py-1 text-[10px] font-bold">50%</button>
+                <button data-mask="0.85" class="mask-btn lg-pill lg-pill-active rounded-lg py-1 text-[10px] font-bold">85%</button>
+                <button data-mask="1.0"  class="mask-btn lg-pill rounded-lg py-1 text-[10px] font-bold">100%</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] text-zinc-400 mb-1">Lưới bố cục</div>
+              <select id="grid-mode-select" class="w-full bg-black/60 border border-white/20 rounded-lg px-2 py-1 text-[11px] text-amber-300 focus:outline-none">
+                <option value="off">Tắt lưới</option>
+                <option value="thirds">Quy tắc 1/3</option>
+                <option value="golden">Tỷ lệ vàng (Phi)</option>
+                <option value="diag">Đường chéo</option>
+                <option value="safe">Safe Zone TikTok/YT</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Frame Picker / Keyframe Filmstrip -->
+          <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">Chọn Khung Ảnh (Frame Picker)</span>
+              <div class="flex gap-1.5">
+                <button id="btn-capture-keyframe" class="lg-pill rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-300">+ Chụp khung</button>
+                <label class="lg-pill rounded-lg px-2.5 py-1 text-[10px] font-bold text-sky-300 cursor-pointer">
+                  + Tải ảnh
+                  <input id="file-frame-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div id="frame-filmstrip" class="flex gap-2 overflow-x-auto no-scrollbar py-1 min-h-[68px] items-center">
+              <div class="text-[11px] text-zinc-500 w-full text-center">Chụp nhanh khung hình từ camera hoặc tải ảnh mẫu để chọn</div>
+            </div>
+
+            <!-- Selected Frame Actions -->
+            <div id="frame-actions" class="hidden grid-cols-3 gap-1.5">
+              <button id="btn-frame-to-ai" class="lg-pill lg-pill-active rounded-xl py-2 text-[10px] font-bold">✨ AI gợi ý</button>
+              <button id="btn-frame-to-lut" class="lg-pill rounded-xl py-2 text-[10px] font-bold text-sky-300">🎞️ Tạo LUT</button>
+              <button id="btn-frame-download" class="lg-pill rounded-xl py-2 text-[10px] font-bold text-emerald-300">⬇️ Cắt PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DRAWER 6: GALLERY ==================== -->
+      <div id="gallery-drawer" class="spring-sheet absolute inset-0 z-50 bg-black/75 flex flex-col">
+        <div class="sheet-card lg-drawer w-full h-full flex flex-col">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+            <div>
+              <h2 class="text-sm font-bold text-white">Thư viện CineVlog</h2>
+              <p id="gallery-subtitle" class="text-[11px] text-zinc-400">0 tệp đã lưu</p>
+            </div>
+            <button data-close="gallery-drawer" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-zinc-200">✕</button>
+          </div>
+          <div id="gallery-list" class="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
+            <div class="text-center text-zinc-400 text-xs py-12">Chưa có video hoặc ảnh nào.<br>Nhấn nút đỏ để quay Vlog hoặc biểu tượng máy ảnh để chụp!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast-box" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 lg-pill rounded-full px-3.5 py-1.5 text-amber-300 text-[11px] font-semibold opacity-0 transition-opacity duration-200 whitespace-nowrap">
+        Thông báo
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CineVlog Pro — Liquid Glass Edition
+     * Real-time WebGL 3D LUT + Live Color Grading + Multi-Lens Tele + Mechanical Iris
+     */
+    (function () {
+      'use strict';
+
+      // ===================== 1. STATE =====================
+      const state = {
+        sourceMode: 'demo', // 'demo' | 'camera'
+        facingMode: 'user',
+        selectedDeviceId: null,
+        hwDevices: [],
+        hwZoomCap: null, // { min, max, step }
+
+        isRecording: false,
+        isPaused: false,
+        recordStartTime: 0,
+        recordPausedElapsed: 0,
+        timerInterval: null,
+
+        // Quality Settings
+        resMap: {
+          '720p':  { w: 1280, h: 720,  label: '720P' },
+          '1080p': { w: 1920, h: 1080, label: '1080P' },
+          '2K':    { w: 2560, h: 1440, label: '2K' },
+          '4K':    { w: 3840, h: 2160, label: '4K' },
+        },
+        resKey: '1080p',
+        fps: 60,
+        bitrate: 16000000,
+        mimeType: 'video/webm',
+
+        // Pro Exposure / Focus
+        activeParam: 'iso',
+        isoAuto: true,
+        iso: 400,
+        shutterAuto: true,
+        shutterIndex: 3,
+        shutterSteps: [24, 30, 48, 60, 120, 250, 500, 1000, 2000, 4000],
+        ev: 0.0,
+        wbAuto: true,
+        wb: 5600,
+        focusAuto: true,
+        focusDist: 1.5,
+
+        // Live Color Grading
+        temp: 0,      // -100..100
+        tint: 0,      // -100..100
+        sat: 100,     // 0..200
+        contrast: 100,// 50..150
+        abCompare: false,
+
+        // LUTs
+        lutList: [],
+        activeLutId: 'rec709',
+        lutIntensity: 100,
+
+        // Lens / Zoom
+        zoom: 1.0,
+        targetZoom: 1.0,
+        eis: false,
+
+        // Overlays
+        grid: false,
+        gridMode: 'off', // 'off' | 'thirds' | 'golden' | 'diag' | 'safe'
+        aspectKey: 'full', // 'full' | '16:9' | '9:16' | '2.39:1' | '4:5' | '4:3' | '1:1'
+        maskOpacity: 0.85,
+        histogram: false,
+        zebra: false,
+        peaking: false,
+        horizon: false,
+        teleprompter: false,
+        zebraThreshold: 90,
+
+        // AI Director & Frame Picker
+        aiPreset: 'Vlog ngoài trời',
+        aiResult: null,
+        aiSourceFrameId: null, // null = live viewfinder
+        frames: [], // { id, url, label }
+        selectedFrameId: null,
+        geminiApiKey: localStorage.getItem('cinevlog_gemini_key') || '',
+
+        // Iris & SFX
+        irisClosed: true,
+        sfxEnabled: true,
+
+        // Teleprompter
+        tpPlaying: false,
+        tpSpeed: 3,
+
+        // Gallery
+        mediaItems: [],
+      };
+
+      // ===================== 2. DOM =====================
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        phoneFrame: $('phone-frame'),
+        viewfinderShell: $('viewfinder-shell'),
+        video: $('camera-video'),
+        glCanvas: $('gl-canvas'),
+        overlayCanvas: $('overlay-canvas'),
+        histoCanvas: $('histogram-canvas'),
+        histoBox: $('histogram-box'),
+        rulerViewport: $('ruler-viewport'),
+        rulerCanvas: $('ruler-canvas'),
+        rulerReadout: $('ruler-readout'),
+        blurFx: $('viewfinder-blur-fx'),
+
+        recLed: $('rec-led'),
+        timecodeText: $('timecode-text'),
+        qualityBadgeText: $('quality-badge-text'),
+        vuLeft: $('vu-left'),
+        vuRight: $('vu-right'),
+
+        sourceDot: $('source-dot'),
+        sourceLabel: $('source-label'),
+        lensHwBadge: $('lens-hw-badge'),
+        lensBanner: $('lens-banner'),
+        lensBannerMm: $('lens-banner-mm'),
+        lensBannerSub: $('lens-banner-sub'),
+        focusReticle: $('focus-reticle'),
+        activeBadges: $('active-badges'),
+        snapshotFlash: $('snapshot-flash'),
+
+        irisOverlay: $('iris-overlay'),
+        irisGroup: $('iris-blades-group'),
+        irisStandbyLabel: $('iris-standby-label'),
+
+        valIso: $('val-iso'),
+        valShutter: $('val-shutter'),
+        valEv: $('val-ev'),
+        valWb: $('val-wb'),
+        valFocus: $('val-focus'),
+        valLut: $('val-lut'),
+        btnAutoMan: $('btn-auto-man'),
+        autoManText: $('auto-man-text'),
+
+        zoomSliderWrap: $('zoom-slider-wrap'),
+        zoomContinuous: $('zoom-continuous'),
+        zoomContinuousVal: $('zoom-continuous-val'),
+
+        tpPanel: $('teleprompter-panel'),
+        tpPlayBtn: $('tp-play-btn'),
+        tpResetBtn: $('tp-reset-btn'),
+        tpEditBtn: $('tp-edit-btn'),
+        tpSpeed: $('tp-speed'),
+        tpSize: $('tp-size'),
+        tpScroll: $('tp-scroll-container'),
+        tpTextDisplay: $('tp-text-display'),
+        tpInput: $('teleprompter-input'),
+
+        btnRecord: $('btn-record'),
+        btnPause: $('btn-pause'),
+        iconPause: $('icon-pause'),
+        iconResume: $('icon-resume'),
+        galleryThumb: $('gallery-thumb'),
+        galleryEmptyIcon: $('gallery-empty-icon'),
+        galleryCount: $('gallery-count'),
+        galleryList: $('gallery-list'),
+        gallerySubtitle: $('gallery-subtitle'),
+        toastBox: $('toast-box'),
+      };
+
+      const overlayCtx = els.overlayCanvas.getContext('2d');
+      const histoCtx = els.histoCanvas.getContext('2d');
+      const rulerCtx = els.rulerCanvas.getContext('2d');
+
+      // Offscreen Demo Studio Canvas
+      const demoCanvas = document.createElement('canvas');
+      demoCanvas.width = 720;
+      demoCanvas.height = 1280;
+      const demoCtx = demoCanvas.getContext('2d');
+
+      // Offscreen Analytics Canvas (small for fast Zebra/Peaking/Histogram)
+      const anaCanvas = document.createElement('canvas');
+      anaCanvas.width = 160;
+      anaCanvas.height = 240;
+      const anaCtx = anaCanvas.getContext('2d', { willReadFrequently: true });
+
+      // ===================== 3. WEB AUDIO MECHANICAL SFX =====================
+      let sfxAudioCtx = null;
+      function playSFX(type) {
+        if (!state.sfxEnabled) return;
+        try {
+          if (!sfxAudioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            sfxAudioCtx = new AC();
+          }
+          if (sfxAudioCtx.state === 'suspended') sfxAudioCtx.resume();
+          const now = sfxAudioCtx.currentTime;
+          const osc = sfxAudioCtx.createOscillator();
+          const gain = sfxAudioCtx.createGain();
+
+          if (type === 'shutter') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(900, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain); gain.connect(sfxAudioCtx.destination);
+            osc.start(now); osc.stop(now + 0.08);
+          } else if (type === 'iris') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain); gain.connect(sfxAudioCtx.destination);
+            osc.start(now); osc.stop(now + 0.17);
+          } else if (type === 'rec') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(gain); gain.connect(sfxAudioCtx.destination);
+            osc.start(now); osc.stop(now + 0.13);
+          }
+        } catch (e) {}
+      }
+
+      // ===================== 4. MECHANICAL 8-BLADE CINEMA IRIS =====================
+      function buildIrisBlades() {
+        let html = '';
+        for (let i = 0; i < 8; i++) {
+          const angle = i * 45;
+          html += `<g class="iris-blade" data-base="${angle}" style="transform: rotate(${angle}deg) translate(0px, 0px);">
+            <path d="M200,200 L200,-60 L440,80 Z" fill="url(#bladeGrad)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+          </g>`;
+        }
+        els.irisGroup.innerHTML = html;
+      }
+
+      function setIrisState(closed, silent = false) {
+        state.irisClosed = closed;
+        if (!silent) playSFX('iris');
+        const blades = els.irisGroup.querySelectorAll('.iris-blade');
+        blades.forEach((b) => {
+          const base = Number(b.dataset.base);
+          if (closed) {
+            b.style.transform = `rotate(${base}deg) translate(0px, 0px)`;
+          } else {
+            b.style.transform = `rotate(${base + 42}deg) translate(165px, -165px)`;
+          }
+        });
+        els.irisOverlay.classList.toggle('is-closed', closed);
+        els.irisStandbyLabel.style.opacity = closed ? '1' : '0';
+      }
+
+      function triggerLensTransition(mmText, subText) {
+        playSFX('iris');
+        els.blurFx.style.opacity = '1';
+        els.lensBannerMm.textContent = mmText;
+        els.lensBannerSub.textContent = subText;
+        els.lensBanner.style.opacity = '1';
+        els.lensBanner.style.transform = 'translate(-50%, -50%) scale(1)';
+
+        setTimeout(() => {
+          els.blurFx.style.opacity = '0';
+        }, 180);
+        setTimeout(() => {
+          els.lensBanner.style.opacity = '0';
+          els.lensBanner.style.transform = 'translate(-50%, -50%) scale(0.9)';
+        }, 780);
+      }
+
+      // ===================== 5. 3D LUT GENERATOR & PARSER (.CUBE + PHOTO) =====================
+      const LUT_SIZE = 16; // 16x16x16 packed into 256x16 RGBA texture
+
+      function generateLUTData(transformFn) {
+        const data = new Uint8Array(LUT_SIZE * LUT_SIZE * LUT_SIZE * 4);
+        for (let b = 0; b < LUT_SIZE; b++) {
+          for (let g = 0; g < LUT_SIZE; g++) {
+            for (let r = 0; r < LUT_SIZE; r++) {
+              const rn = r / (LUT_SIZE - 1);
+              const gn = g / (LUT_SIZE - 1);
+              const bn = b / (LUT_SIZE - 1);
+              const [ro, go, bo] = transformFn(rn, gn, bn);
+              // Pack into 256x16: x = b * 16 + r, y = g
+              const x = b * LUT_SIZE + r;
+              const y = g;
+              const idx = (y * (LUT_SIZE * LUT_SIZE) + x) * 4;
+              data[idx]     = Math.max(0, Math.min(255, Math.round(ro * 255)));
+              data[idx + 1] = Math.max(0, Math.min(255, Math.round(go * 255)));
+              data[idx + 2] = Math.max(0, Math.min(255, Math.round(bo * 255)));
+              data[idx + 3] = 255;
+            }
+          }
+        }
+        return data;
+      }
+
+      function initBuiltInLUTs() {
+        state.lutList = [
+          {
+            id: 'rec709', name: 'REC.709 (Gốc)', short: '709', badge: '#94a3b8', custom: false,
+            data: generateLUTData((r, g, b) => [r, g, b]),
+          },
+          {
+            id: 'cinelog', name: 'CINE LOG', short: 'LOG', badge: '#cbd5e1', custom: false,
+            data: generateLUTData((r, g, b) => {
+              const l = 0.299 * r + 0.587 * g + 0.114 * b;
+              return [
+                0.08 + (r * 0.72 + l * 0.28) * 0.82,
+                0.08 + (g * 0.72 + l * 0.28) * 0.82,
+                0.09 + (b * 0.72 + l * 0.28) * 0.82,
+              ];
+            }),
+          },
+          {
+            id: 'tealorange', name: 'TEAL & ORANGE', short: 'T&O', badge: '#0ea5e9', custom: false,
+            data: generateLUTData((r, g, b) => {
+              const l = 0.299 * r + 0.587 * g + 0.114 * b;
+              const ro = Math.pow(r, 0.92) * 1.1 + l * 0.06;
+              const go = g * 0.98 + (1 - l) * 0.04;
+              const bo = b * 0.88 + (1 - l) * 0.18;
+              return [ro, go, bo];
+            }),
+          },
+          {
+            id: 'warmvlog', name: 'WARM VLOG', short: 'VLOG', badge: '#f59e0b', custom: false,
+            data: generateLUTData((r, g, b) => [
+              Math.pow(r, 0.92) * 1.08,
+              Math.pow(g, 0.96) * 1.03,
+              Math.pow(b, 1.08) * 0.9,
+            ]),
+          },
+          {
+            id: 'fujiclassic', name: 'FUJI CLASSIC', short: 'FUJI', badge: '#10b981', custom: false,
+            data: generateLUTData((r, g, b) => [
+              r * 0.96 + 0.02,
+              Math.pow(g, 0.94) * 1.04,
+              b * 0.98 + (1 - r) * 0.05,
+            ]),
+          },
+          {
+            id: 'kodak2383', name: 'KODAK 2383', short: '2383', badge: '#eab308', custom: false,
+            data: generateLUTData((r, g, b) => {
+              const s = (v) => v * v * (3 - 2 * v);
+              return [s(r) * 1.06, s(g) * 1.01, s(b) * 0.91 + 0.02];
+            }),
+          },
+          {
+            id: 'cybernight', name: 'CYBER NIGHT', short: 'CYB', badge: '#a855f7', custom: false,
+            data: generateLUTData((r, g, b) => [
+              Math.pow(r, 1.05) * 1.08,
+              g * 0.86 + 0.03,
+              Math.pow(b, 0.85) * 1.18,
+            ]),
+          },
+          {
+            id: 'bwnoir', name: 'B&W NOIR', short: 'NOIR', badge: '#52525b', custom: false,
+            data: generateLUTData((r, g, b) => {
+              let l = 0.299 * r + 0.587 * g + 0.114 * b;
+              l = Math.max(0, Math.min(1, (l - 0.5) * 1.38 + 0.5));
+              return [l, l, l];
+            }),
+          },
+        ];
+      }
+
+      // Parse .CUBE (supports both 3D and 1D .cube files)
+      function parseCubeFile(text, fileName) {
+        const lines = text.split(/\r?\n/);
+        let size3D = 0;
+        let size1D = 0;
+        const values = [];
+
+        for (let line of lines) {
+          line = line.trim();
+          if (!line || line.startsWith('#')) continue;
+          if (line.startsWith('LUT_3D_SIZE')) {
+            size3D = parseInt(line.split(/\s+/)[1], 10);
+          } else if (line.startsWith('LUT_1D_SIZE')) {
+            size1D = parseInt(line.split(/\s+/)[1], 10);
+          } else if (/^[+-]?\d/.test(line)) {
+            const parts = line.split(/\s+/).map(Number);
+            if (parts.length >= 3 && !isNaN(parts[0])) {
+              values.push([parts[0], parts[1], parts[2]]);
+            }
+          }
+        }
+
+        let lutData;
+        if (size3D > 1 && values.length >= size3D * size3D * size3D) {
+          lutData = generateLUTData((rn, gn, bn) => {
+            const ri = Math.min(size3D - 1, Math.round(rn * (size3D - 1)));
+            const gi = Math.min(size3D - 1, Math.round(gn * (size3D - 1)));
+            const bi = Math.min(size3D - 1, Math.round(bn * (size3D - 1)));
+            // Standard .cube order: R fastest, then G, then B
+            const idx = bi * size3D * size3D + gi * size3D + ri;
+            return values[idx] || [rn, gn, bn];
+          });
+        } else if (size1D > 1 && values.length >= size1D) {
+          lutData = generateLUTData((rn, gn, bn) => {
+            const ri = Math.min(size1D - 1, Math.round(rn * (size1D - 1)));
+            const gi = Math.min(size1D - 1, Math.round(gn * (size1D - 1)));
+            const bi = Math.min(size1D - 1, Math.round(bn * (size1D - 1)));
+            return [values[ri][0], values[gi][1], values[bi][2]];
+          });
+        } else {
+          throw new Error('File .cube không hợp lệ');
+        }
+
+        const cleanName = fileName.replace(/\.cube$/i, '').slice(0, 16);
+        return {
+          id: 'cube_' + Date.now(),
+          name: cleanName,
+          short: cleanName.slice(0, 4).toUpperCase(),
+          badge: '#f59e0b',
+          custom: true,
+          data: lutData,
+        };
+      }
+
+      // Extract 3D LUT from an uploaded reference photo
+      function createLUTFromPhoto(img, fileName) {
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        const c2 = c.getContext('2d');
+        c2.drawImage(img, 0, 0, 64, 64);
+        const px = c2.getImageData(0, 0, 64, 64).data;
+
+        let sR = 0, sG = 0, sB = 0, sC = 0;
+        let mR = 0, mG = 0, mB = 0, mC = 0;
+        let hR = 0, hG = 0, hB = 0, hC = 0;
+
+        for (let i = 0; i < px.length; i += 4) {
+          const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255;
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (l < 0.33) { sR += r; sG += g; sB += b; sC++; }
+          else if (l < 0.68) { mR += r; mG += g; mB += b; mC++; }
+          else { hR += r; hG += g; hB += b; hC++; }
+        }
+
+        const avg = (r, g, b, cnt, def) => cnt > 0 ? [r / cnt, g / cnt, b / cnt] : [def, def, def];
+        const sh = avg(sR, sG, sB, sC, 0.18);
+        const md = avg(mR, mG, mB, mC, 0.5);
+        const hi = avg(hR, hG, hB, hC, 0.85);
+
+        const shift = (rgb) => {
+          const l = (rgb[0] + rgb[1] + rgb[2]) / 3;
+          return [rgb[0] - l, rgb[1] - l, rgb[2] - l];
+        };
+        const shShift = shift(sh);
+        const mdShift = shift(md);
+        const hiShift = shift(hi);
+
+        const lutData = generateLUTData((r, g, b) => {
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+          const wS = Math.max(0, 1 - l * 2.2);
+          const wH = Math.max(0, (l - 0.5) * 2.2);
+          const wM = Math.max(0, 1 - wS - wH);
+
+          const dr = shShift[0] * wS + mdShift[0] * wM + hiShift[0] * wH;
+          const dg = shShift[1] * wS + mdShift[1] * wM + hiShift[1] * wH;
+          const db = shShift[2] * wS + mdShift[2] * wM + hiShift[2] * wH;
+
+          return [r + dr * 1.15, g + dg * 1.15, b + db * 1.15];
+        });
+
+        const thumbUrl = c.toDataURL('image/jpeg', 0.7);
+        const cleanName = 'Ảnh: ' + fileName.replace(/\.[^.]+$/, '').slice(0, 10);
+        return {
+          id: 'photo_' + Date.now(),
+          name: cleanName,
+          short: 'IMG',
+          thumb: thumbUrl,
+          badge: '#38bdf8',
+          custom: true,
+          data: lutData,
+        };
+      }
+
+      // ===================== 6. WEBGL REAL-TIME SHADER ENGINE =====================
+      let gl = null;
+      let glProg = null;
+      let texSource = null;
+      let texLut = null;
+      let glLocs = {};
+      let useWebGL = false;
+      let fallback2DCtx = null;
+
+      function initWebGL() {
+        try {
+          gl = els.glCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+          if (!gl) throw new Error('No WebGL');
+
+          const vsSrc = `
+            attribute vec2 a_pos;
+            varying vec2 v_uv;
+            void main() {
+              v_uv = a_pos * 0.5 + 0.5;
+              v_uv.y = 1.0 - v_uv.y;
+              gl_Position = vec4(a_pos, 0.0, 1.0);
+            }
+          `;
+
+          const fsSrc = `
+            precision mediump float;
+            varying vec2 v_uv;
+            uniform sampler2D u_tex;
+            uniform sampler2D u_lut;
+            uniform float u_zoom;
+            uniform float u_mirror;
+            uniform float u_exposure;
+            uniform float u_temp;
+            uniform float u_tint;
+            uniform float u_sat;
+            uniform float u_contrast;
+            uniform float u_lutIntensity;
+            uniform float u_abCompare;
+            uniform float u_grain;
+            uniform float u_blur;
+            uniform float u_time;
+
+            vec3 sampleLUT(vec3 color) {
+              float size = 16.0;
+              float slice = color.b * (size - 1.0);
+              float slice0 = floor(slice);
+              float slice1 = min(size - 1.0, slice0 + 1.0);
+              float frac = slice - slice0;
+
+              float u0 = (slice0 * size + color.r * (size - 1.0) + 0.5) / (size * size);
+              float u1 = (slice1 * size + color.r * (size - 1.0) + 0.5) / (size * size);
+              float v  = (color.g * (size - 1.0) + 0.5) / size;
+
+              vec3 c0 = texture2D(u_lut, vec2(u0, v)).rgb;
+              vec3 c1 = texture2D(u_lut, vec2(u1, v)).rgb;
+              return mix(c0, c1, frac);
+            }
+
+            float rand(vec2 co) {
+              return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
+            }
+
+            void main() {
+              vec2 uv = v_uv;
+              if (u_mirror > 0.5) uv.x = 1.0 - uv.x;
+              uv = (uv - 0.5) / max(0.5, u_zoom) + 0.5;
+
+              vec3 col = texture2D(u_tex, clamp(uv, 0.0, 1.0)).rgb;
+
+              // Manual Focus Defocus Blur
+              if (u_blur > 0.0005) {
+                vec3 sum = col * 0.28;
+                sum += texture2D(u_tex, clamp(uv + vec2( u_blur,  0.0), 0.0, 1.0)).rgb * 0.18;
+                sum += texture2D(u_tex, clamp(uv + vec2(-u_blur,  0.0), 0.0, 1.0)).rgb * 0.18;
+                sum += texture2D(u_tex, clamp(uv + vec2( 0.0,  u_blur), 0.0, 1.0)).rgb * 0.18;
+                sum += texture2D(u_tex, clamp(uv + vec2( 0.0, -u_blur), 0.0, 1.0)).rgb * 0.18;
+                col = sum;
+              }
+
+              // Exposure
+              col *= u_exposure;
+
+              if (u_abCompare < 0.5) {
+                // Live Color Grading: Temperature (Cold-Warm) & Tint (Cyan-Magenta)
+                col.r += u_temp * 0.16 + u_tint * 0.10;
+                col.g -= u_tint * 0.09;
+                col.b -= u_temp * 0.16 - u_tint * 0.06;
+
+                // Contrast
+                col = (col - 0.5) * u_contrast + 0.5;
+
+                // Saturation
+                float luma = dot(col, vec3(0.299, 0.587, 0.114));
+                col = mix(vec3(luma), col, u_sat);
+
+                col = clamp(col, 0.0, 1.0);
+
+                // 3D LUT with Trilinear Interpolation
+                if (u_lutIntensity > 0.001) {
+                  vec3 lutCol = sampleLUT(col);
+                  col = mix(col, lutCol, u_lutIntensity);
+                }
+              }
+
+              // High ISO Film Grain
+              if (u_grain > 0.001) {
+                float g = (rand(v_uv + fract(u_time)) - 0.5) * u_grain;
+                col += vec3(g);
+              }
+
+              gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+            }
+          `;
+
+          const compile = (type, src) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+            return s;
+          };
+
+          glProg = gl.createProgram();
+          gl.attachShader(glProg, compile(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(glProg);
+          gl.useProgram(glProg);
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+          const posLoc = gl.getAttribLocation(glProg, 'a_pos');
+          gl.enableVertexAttribArray(posLoc);
+          gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+          const makeTex = (unit) => {
+            const t = gl.createTexture();
+            gl.activeTexture(gl.TEXTURE0 + unit);
+            gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            return t;
+          };
+
+          texSource = makeTex(0);
+          texLut = makeTex(1);
+
+          const names = ['u_tex','u_lut','u_zoom','u_mirror','u_exposure','u_temp','u_tint','u_sat','u_contrast','u_lutIntensity','u_abCompare','u_grain','u_blur','u_time'];
+          names.forEach(n => { glLocs[n] = gl.getUniformLocation(glProg, n); });
+          gl.uniform1i(glLocs.u_tex, 0);
+          gl.uniform1i(glLocs.u_lut, 1);
+
+          useWebGL = true;
+        } catch (e) {
+          useWebGL = false;
+          fallback2DCtx = els.glCanvas.getContext('2d');
+        }
+      }
+
+      function uploadActiveLUT() {
+        if (!useWebGL) return;
+        const lut = state.lutList.find(l => l.id === state.activeLutId) || state.lutList[0];
+        if (!lut) return;
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, texLut);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, LUT_SIZE * LUT_SIZE, LUT_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, lut.data);
+      }
+
+      // ===================== 7. DEMO STUDIO 60FPS SCENE =====================
+      function drawDemoStudio(t) {
+        const c = demoCtx, w = demoCanvas.width, h = demoCanvas.height;
+        const sec = t * 0.001;
+
+        // Studio background: cool window light left, warm key light right
+        const bg = c.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(0.5, '#1e293b');
+        bg.addColorStop(1, '#271710');
+        c.fillStyle = bg;
+        c.fillRect(0, 0, w, h);
+
+        // Cool cyan window glow (left)
+        const winG = c.createRadialGradient(w * 0.15, h * 0.25, 20, w * 0.15, h * 0.25, w * 0.65);
+        winG.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+        winG.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = winG;
+        c.fillRect(0, 0, w, h);
+
+        // Warm amber key light (right)
+        const keyX = w * 0.8 + Math.sin(sec * 0.4) * 20;
+        const keyY = h * 0.28 + Math.cos(sec * 0.3) * 14;
+        const keyG = c.createRadialGradient(keyX, keyY, 15, keyX, keyY, w * 0.6);
+        keyG.addColorStop(0, 'rgba(255, 236, 195, 0.92)');
+        keyG.addColorStop(0.3, 'rgba(245, 158, 11, 0.48)');
+        keyG.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = keyG;
+        c.fillRect(0, 0, w, h);
+
+        // Floating Bokeh Orbs
+        for (let i = 0; i < 10; i++) {
+          const bx = ((i * 151 + sec * (14 + i * 2.5)) % (w + 100)) - 50;
+          const by = h * 0.15 + ((i * 97) % (h * 0.6));
+          const br = 16 + (i % 4) * 12;
+          c.beginPath();
+          c.arc(bx, by, br, 0, Math.PI * 2);
+          c.fillStyle = i % 2 === 0 ? 'rgba(255, 214, 10, 0.16)' : 'rgba(56, 189, 248, 0.16)';
+          c.fill();
+        }
+
+        // Vlogger Subject (Skin-tone + Rim light)
+        const cx = w * 0.5 + Math.sin(sec * 0.85) * 8;
+        const cy = h * 0.56 + Math.cos(sec * 1.1) * 5;
+
+        // Shoulders
+        c.fillStyle = '#18181f';
+        c.beginPath();
+        c.ellipse(cx, cy + 175, w * 0.32, h * 0.2, 0, Math.PI, 0);
+        c.fill();
+
+        // Head
+        c.fillStyle = '#d9a484';
+        c.beginPath();
+        c.ellipse(cx, cy - 30, w * 0.125, w * 0.155, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Warm cheek highlight
+        const fl = c.createRadialGradient(cx + 22, cy - 40, 4, cx, cy - 30, w * 0.16);
+        fl.addColorStop(0, 'rgba(255, 238, 220, 0.55)');
+        fl.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+        c.fillStyle = fl;
+        c.beginPath();
+        c.ellipse(cx, cy - 30, w * 0.125, w * 0.155, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Hair
+        c.fillStyle = '#1c1917';
+        c.beginPath();
+        c.arc(cx, cy - 48, w * 0.132, Math.PI * 1.04, Math.PI * 1.96);
+        c.fill();
+
+        // Studio Mic
+        c.fillStyle = '#09090b';
+        c.fillRect(cx - w * 0.26, cy + 85, 22, 70);
+        c.beginPath();
+        c.arc(cx - w * 0.26 + 11, cy + 85, 18, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#FFD60A';
+        c.lineWidth = 3;
+        c.stroke();
+
+        // Color Checker Mini Strip (great for testing Live Color & LUT)
+        const swatches = ['#ef4444','#f59e0b','#22c55e','#06b6d4','#3b82f6','#a855f7'];
+        swatches.forEach((col, i) => {
+          c.fillStyle = col;
+          c.fillRect(w * 0.08 + i * 24, h * 0.85, 20, 14);
+        });
+        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.font = 'bold 20px "JetBrains Mono", monospace';
+        c.fillText('CINEVLOG LIQUID 4K', w * 0.08, h * 0.83);
+      }
+
+      // ===================== 8. CAMERA & HARDWARE LENS ENGINE =====================
+      let mediaStream = null;
+      let audioCtx = null, analyserL = null, analyserR = null;
+
+      async function detectHardwareLenses() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          state.hwDevices = devices.filter(d => d.kind === 'videoinput');
+          renderHwLensSheet();
+        } catch (e) {}
+      }
+
+      function renderHwLensSheet() {
+        const list = $('hw-lens-list');
+        const capText = $('hw-zoom-cap-text');
+        if (state.hwZoomCap) {
+          capText.textContent = `Hỗ trợ Zoom quang học phần cứng: ${state.hwZoomCap.min}x – ${state.hwZoomCap.max}x`;
+        } else {
+          capText.textContent = state.sourceMode === 'camera'
+            ? 'Thiết bị dùng Zoom kỹ thuật số chất lượng cao (WebGL)'
+            : 'Bật Camera thật để quét ống kính vật lý của máy';
+        }
+
+        if (state.hwDevices.length === 0) {
+          list.innerHTML = '<div class="text-xs text-zinc-400 text-center py-4">Chưa phát hiện ống kính vật lý. Hãy bật Camera thật.</div>';
+          return;
+        }
+
+        list.innerHTML = state.hwDevices.map((d, i) => {
+          const label = d.label || `Ống kính Camera #${i + 1}`;
+          const isTele = /tele/i.test(label);
+          const isUltra = /ultra|wide.*0\.5/i.test(label);
+          const tag = isTele ? 'TELEPHOTO' : isUltra ? 'ULTRA-WIDE' : 'CAMERA';
+          const active = state.selectedDeviceId === d.deviceId;
+          return `
+            <button data-dev="${d.deviceId}" class="hw-dev-btn lg-pill ${active ? 'lg-pill-active' : ''} rounded-xl p-2.5 flex items-center justify-between text-left">
+              <div>
+                <div class="text-xs font-semibold text-white">${label}</div>
+                <div class="text-[10px] font-mono text-sky-300">${tag}</div>
+              </div>
+              <span class="text-[10px] font-bold">${active ? 'ĐANG DÙNG' : 'CHỌN'}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.hw-dev-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDeviceId = btn.dataset.dev;
+            closeSheet('lens-hw-sheet');
+            initCamera(state.selectedDeviceId);
+          });
+        });
+      }
+
+      async function initCamera(deviceId = null) {
+        stopCameraStream();
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('No camera API');
+          }
+          const res = state.resMap[state.resKey];
+          const videoConstraints = {
+            width: { ideal: res.w },
+            height: { ideal: res.h },
+            frameRate: { ideal: state.fps },
+          };
+          if (deviceId) {
+            videoConstraints.deviceId = { exact: deviceId };
+          } else {
+            videoConstraints.facingMode = state.facingMode;
+          }
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: videoConstraints,
+            audio: { noiseSuppression: true, echoCancellation: true },
+          });
+          els.video.srcObject = mediaStream;
+          await els.video.play();
+
+          // Inspect hardware zoom capabilities
+          const vTrack = mediaStream.getVideoTracks()[0];
+          state.hwZoomCap = null;
+          if (vTrack && vTrack.getCapabilities) {
+            const caps = vTrack.getCapabilities();
+            if (caps.zoom) state.hwZoomCap = caps.zoom;
+          }
+
+          state.sourceMode = 'camera';
+          els.sourceLabel.textContent = 'Camera thật';
+          els.sourceDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          setupAudioAnalyser(mediaStream);
+          await detectHardwareLenses();
+          updateLensBadge();
+          showToast('Đã kết nối Camera thật');
+        } catch (err) {
+          state.sourceMode = 'demo';
+          els.sourceLabel.textContent = 'Demo Studio';
+          els.sourceDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          showToast('Đang chạy Demo Studio 60fps');
+        }
+      }
+
+      function stopCameraStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+      }
+
+      function applyHardwareZoom(z) {
+        if (state.sourceMode === 'camera' && mediaStream && state.hwZoomCap) {
+          const vTrack = mediaStream.getVideoTracks()[0];
+          const clamped = Math.max(state.hwZoomCap.min, Math.min(state.hwZoomCap.max, z));
+          vTrack.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(() => {});
+        }
+      }
+
+      function setupAudioAnalyser(stream) {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AC();
+          }
+          const src = audioCtx.createMediaStreamSource(stream);
+          const splitter = audioCtx.createChannelSplitter(2);
+          analyserL = audioCtx.createAnalyser();
+          analyserR = audioCtx.createAnalyser();
+          analyserL.fftSize = 256;
+          analyserR.fftSize = 256;
+          src.connect(splitter);
+          splitter.connect(analyserL, 0);
+          splitter.connect(analyserR, 1);
+        } catch (e) {}
+      }
+
+      // ===================== 9. MAIN RENDER LOOP =====================
+      let frameCount = 0;
+
+      function resizeCanvases() {
+        const rect = els.viewfinderShell.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.max(320, Math.floor(rect.width * dpr));
+        const h = Math.max(400, Math.floor(rect.height * dpr));
+        if (els.glCanvas.width !== w || els.glCanvas.height !== h) {
+          els.glCanvas.width = w;
+          els.glCanvas.height = h;
+          els.overlayCanvas.width = w;
+          els.overlayCanvas.height = h;
+        }
+      }
+
+      function renderLoop(ts) {
+        requestAnimationFrame(renderLoop);
+        frameCount++;
+        resizeCanvases();
+
+        // Smooth Zoom
+        state.zoom += (state.targetZoom - state.zoom) * 0.18;
+
+        const hasLiveVideo = state.sourceMode === 'camera' && els.video.readyState >= 2;
+        if (!hasLiveVideo) drawDemoStudio(ts);
+        const sourceEl = hasLiveVideo ? els.video : demoCanvas;
+
+        // Compute Exposure & Color Uniforms
+        const isoF = state.isoAuto ? 1.0 : Math.pow(state.iso / 400, 0.35);
+        const shF = state.shutterAuto ? 1.0 : Math.pow(60 / state.shutterSteps[state.shutterIndex], 0.25);
+        const evF = Math.pow(2, state.ev * 0.35);
+        const exposure = Math.max(0.25, Math.min(2.5, isoF * shF * evF));
+
+        // Combine WB knob + Live Temp slider
+        const wbShift = state.wbAuto ? 0 : (state.wb - 5600) / 3000;
+        const totalTemp = Math.max(-1.2, Math.min(1.2, wbShift + state.temp / 100));
+        const totalTint = state.tint / 100;
+        const sat = state.sat / 100;
+        const con = state.contrast / 100;
+        const grain = (!state.isoAuto && state.iso >= 1600) ? Math.min(0.14, (state.iso - 1200) / 36000) : 0.0;
+        const blur = state.focusAuto ? 0.0 : Math.min(0.008, Math.abs(state.focusDist - 1.5) * 0.0012);
+        const eisZoom = state.eis ? 1.08 : 1.0;
+
+        // If hardware optical zoom is active, reduce digital zoom portion
+        let digitalZoom = state.zoom * eisZoom;
+        if (hasLiveVideo && state.hwZoomCap && state.zoom <= state.hwZoomCap.max) {
+          digitalZoom = eisZoom;
+        }
+
+        if (useWebGL) {
+          gl.viewport(0, 0, els.glCanvas.width, els.glCanvas.height);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, texSource);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceEl);
+
+          gl.uniform1f(glLocs.u_zoom, digitalZoom);
+          gl.uniform1f(glLocs.u_mirror, (hasLiveVideo && state.facingMode === 'user') ? 1.0 : 0.0);
+          gl.uniform1f(glLocs.u_exposure, exposure);
+          gl.uniform1f(glLocs.u_temp, totalTemp);
+          gl.uniform1f(glLocs.u_tint, totalTint);
+          gl.uniform1f(glLocs.u_sat, sat);
+          gl.uniform1f(glLocs.u_contrast, con);
+          gl.uniform1f(glLocs.u_lutIntensity, state.lutIntensity / 100);
+          gl.uniform1f(glLocs.u_abCompare, state.abCompare ? 1.0 : 0.0);
+          gl.uniform1f(glLocs.u_grain, grain);
+          gl.uniform1f(glLocs.u_blur, blur);
+          gl.uniform1f(glLocs.u_time, ts * 0.001);
+
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else if (fallback2DCtx) {
+          fallback2DCtx.drawImage(sourceEl, 0, 0, els.glCanvas.width, els.glCanvas.height);
+        }
+
+        // Layer 2: HUD & Pixel Analytics Overlay
+        drawOverlayLayer(ts);
+
+        // VU Meter
+        updateVUMeter(ts);
+
+        // Teleprompter Scroll
+        if (state.teleprompter && state.tpPlaying) {
+          els.tpScroll.scrollTop += state.tpSpeed * 0.24;
+        }
+      }
+
+      function drawOverlayLayer(ts) {
+        const c = overlayCtx;
+        const w = els.overlayCanvas.width;
+        const h = els.overlayCanvas.height;
+        c.clearRect(0, 0, w, h);
+
+        // Pixel Analytics (Zebra / Focus Peaking / Histogram)
+        if (state.zebra || state.peaking || (state.histogram && frameCount % 3 === 0)) {
+          anaCtx.drawImage(els.glCanvas, 0, 0, anaCanvas.width, anaCanvas.height);
+          const img = anaCtx.getImageData(0, 0, anaCanvas.width, anaCanvas.height).data;
+          const aw = anaCanvas.width, ah = anaCanvas.height;
+          const sx = w / aw, sy = h / ah;
+          const histo = new Uint32Array(32);
+          const zLim = (state.zebraThreshold / 100) * 255;
+
+          for (let y = 1; y < ah - 1; y += 2) {
+            for (let x = 1; x < aw - 1; x += 2) {
+              const i = (y * aw + x) * 4;
+              const luma = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+
+              if (state.histogram) {
+                histo[Math.min(31, Math.floor((luma / 256) * 32))]++;
+              }
+              if (state.zebra && luma >= zLim && ((x + y) % 4 === 0)) {
+                c.fillStyle = 'rgba(255, 59, 48, 0.65)';
+                c.fillRect(x * sx, y * sy, sx * 2, sy * 2);
+              }
+              if (state.peaking) {
+                const iR = (y * aw + (x + 1)) * 4;
+                const iD = ((y + 1) * aw + x) * 4;
+                const lR = 0.299 * img[iR] + 0.587 * img[iR + 1] + 0.114 * img[iR + 2];
+                const lD = 0.299 * img[iD] + 0.587 * img[iD + 1] + 0.114 * img[iD + 2];
+                if (Math.abs(luma - lR) + Math.abs(luma - lD) > 38) {
+                  c.fillStyle = '#22c55e';
+                  c.fillRect(x * sx, y * sy, 3, 3);
+                }
+              }
+            }
+          }
+
+          if (state.histogram) {
+            const hw = els.histoCanvas.width, hh = els.histoCanvas.height;
+            histoCtx.clearRect(0, 0, hw, hh);
+            const maxV = Math.max(1, ...histo);
+            const bw = hw / 32;
+            histoCtx.fillStyle = 'rgba(255, 214, 10, 0.88)';
+            for (let k = 0; k < 32; k++) {
+              const bh = (histo[k] / maxV) * (hh - 4);
+              histoCtx.fillRect(k * bw, hh - bh, bw - 0.5, bh);
+            }
+          }
+        }
+
+        // Aspect Ratio Guides
+        const cropRect = getAspectCropRect(w, h, state.aspectKey);
+        if (state.aspectKey !== 'full') {
+          c.fillStyle = `rgba(0,0,0,${state.maskOpacity})`;
+          // Top, Bottom, Left, Right letterbox/pillarbox
+          if (cropRect.y > 0) {
+            c.fillRect(0, 0, w, cropRect.y);
+            c.fillRect(0, cropRect.y + cropRect.h, w, h - (cropRect.y + cropRect.h));
+          }
+          if (cropRect.x > 0) {
+            c.fillRect(0, cropRect.y, cropRect.x, cropRect.h);
+            c.fillRect(cropRect.x + cropRect.w, cropRect.y, w - (cropRect.x + cropRect.w), cropRect.h);
+          }
+          c.strokeStyle = 'rgba(255, 214, 10, 0.45)';
+          c.lineWidth = 1.5;
+          c.strokeRect(cropRect.x + 0.5, cropRect.y + 0.5, cropRect.w - 1, cropRect.h - 1);
+        }
+
+        // Composition Grid inside active cropRect
+        if (state.gridMode !== 'off') {
+          const { x: gx, y: gy, w: gw, h: gh } = cropRect;
+          c.strokeStyle = 'rgba(255,255,255,0.28)';
+          c.lineWidth = 1;
+          c.beginPath();
+          if (state.gridMode === 'thirds') {
+            c.moveTo(gx + gw / 3, gy); c.lineTo(gx + gw / 3, gy + gh);
+            c.moveTo(gx + (gw * 2) / 3, gy); c.lineTo(gx + (gw * 2) / 3, gy + gh);
+            c.moveTo(gx, gy + gh / 3); c.lineTo(gx + gw, gy + gh / 3);
+            c.moveTo(gx, gy + (gh * 2) / 3); c.lineTo(gx + gw, gy + (gh * 2) / 3);
+          } else if (state.gridMode === 'golden') {
+            const p1 = 0.382, p2 = 0.618;
+            c.moveTo(gx + gw * p1, gy); c.lineTo(gx + gw * p1, gy + gh);
+            c.moveTo(gx + gw * p2, gy); c.lineTo(gx + gw * p2, gy + gh);
+            c.moveTo(gx, gy + gh * p1); c.lineTo(gx + gw, gy + gh * p1);
+            c.moveTo(gx, gy + gh * p2); c.lineTo(gx + gw, gy + gh * p2);
+          } else if (state.gridMode === 'diag') {
+            c.moveTo(gx, gy); c.lineTo(gx + gw, gy + gh);
+            c.moveTo(gx + gw, gy); c.lineTo(gx, gy + gh);
+          } else if (state.gridMode === 'safe') {
+            c.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+            c.setLineDash([6, 4]);
+            c.strokeRect(gx + gw * 0.08, gy + gh * 0.12, gw * 0.84, gh * 0.72);
+            c.setLineDash([]);
+          }
+          c.stroke();
+        }
+
+        // Electronic Horizon Leveler
+        if (state.horizon) {
+          const tilt = Math.sin(ts * 0.0012) * 0.05;
+          c.save();
+          c.translate(w / 2, h / 2);
+          c.strokeStyle = 'rgba(255,255,255,0.35)';
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.moveTo(-90, 0); c.lineTo(-42, 0);
+          c.moveTo(42, 0); c.lineTo(90, 0);
+          c.stroke();
+
+          c.rotate(tilt);
+          c.strokeStyle = '#34d399';
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.moveTo(-36, 0); c.lineTo(36, 0);
+          c.stroke();
+          c.restore();
+        }
+      }
+
+      function updateVUMeter(ts) {
+        let l = 25, r = 28;
+        if (analyserL && state.sourceMode === 'camera') {
+          const dL = new Uint8Array(analyserL.frequencyBinCount);
+          analyserL.getByteFrequencyData(dL);
+          l = Math.min(100, (dL.reduce((a, b) => a + b, 0) / dL.length / 110) * 100);
+          r = l * 0.94;
+        } else {
+          const base = 30 + Math.sin(ts * 0.008) * 18 + Math.cos(ts * 0.02) * 14;
+          l = Math.max(8, Math.min(92, base));
+          r = Math.max(8, Math.min(92, base + Math.sin(ts * 0.015) * 9));
+        }
+        els.vuLeft.style.width = `${l}%`;
+        els.vuRight.style.width = `${r}%`;
+      }
+
+      // ===================== 10. PRECISION RULER =====================
+      let rDrag = false, rStartX = 0, rAccum = 0;
+
+      function adjustActiveParam(steps) {
+        if (steps === 0) return;
+        if (state.activeParam === 'iso') {
+          state.isoAuto = false;
+          const list = [50, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
+          let i = list.findIndex(v => v >= state.iso);
+          if (i < 0) i = list.length - 1;
+          state.iso = list[Math.max(0, Math.min(list.length - 1, i + steps))];
+        } else if (state.activeParam === 'shutter') {
+          state.shutterAuto = false;
+          state.shutterIndex = Math.max(0, Math.min(state.shutterSteps.length - 1, state.shutterIndex + steps));
+        } else if (state.activeParam === 'ev') {
+          state.ev = Math.max(-3.0, Math.min(3.0, Math.round((state.ev + steps * 0.1) * 10) / 10));
+        } else if (state.activeParam === 'wb') {
+          state.wbAuto = false;
+          state.wb = Math.max(2800, Math.min(9000, state.wb + steps * 100));
+        } else if (state.activeParam === 'focus') {
+          state.focusAuto = false;
+          state.focusDist = Math.max(0.1, Math.min(10.0, Math.round((state.focusDist + steps * 0.2) * 10) / 10));
+        }
+        updateUI();
+      }
+
+      function drawRuler() {
+        const rect = els.rulerViewport.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        els.rulerCanvas.width = rect.width * dpr;
+        els.rulerCanvas.height = rect.height * dpr;
+        rulerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        rulerCtx.clearRect(0, 0, w, h);
+
+        let norm = 0.5;
+        if (state.activeParam === 'iso') norm = Math.log2(state.iso / 50) / 7;
+        else if (state.activeParam === 'shutter') norm = state.shutterIndex / (state.shutterSteps.length - 1);
+        else if (state.activeParam === 'ev') norm = (state.ev + 3) / 6;
+        else if (state.activeParam === 'wb') norm = (state.wb - 2800) / 6200;
+        else if (state.activeParam === 'focus') norm = (state.focusDist - 0.1) / 9.9;
+
+        const center = w / 2;
+        const offset = (norm - 0.5) * 260;
+        for (let i = -30; i <= 30; i++) {
+          const x = center + i * 8 - (offset % 8);
+          if (x < 0 || x > w) continue;
+          const major = Math.abs(i) % 5 === 0;
+          const alpha = Math.max(0.12, 1 - (Math.abs(x - center) / (w / 2)) * 0.9);
+          rulerCtx.strokeStyle = major ? `rgba(255,255,255,${alpha * 0.8})` : `rgba(255,255,255,${alpha * 0.3})`;
+          rulerCtx.lineWidth = major ? 1.5 : 1;
+          rulerCtx.beginPath();
+          rulerCtx.moveTo(x, h - 6);
+          rulerCtx.lineTo(x, h - 6 - (major ? 14 : 8));
+          rulerCtx.stroke();
+        }
+      }
+
+      els.rulerViewport.addEventListener('mousedown', e => { rDrag = true; rStartX = e.clientX; rAccum = 0; });
+      window.addEventListener('mousemove', e => {
+        if (!rDrag) return;
+        rAccum -= (e.clientX - rStartX); rStartX = e.clientX;
+        if (Math.abs(rAccum) >= 10) { const s = Math.trunc(rAccum / 10); rAccum -= s * 10; adjustActiveParam(s); }
+      });
+      window.addEventListener('mouseup', () => { rDrag = false; });
+      els.rulerViewport.addEventListener('touchstart', e => { rDrag = true; rStartX = e.touches[0].clientX; rAccum = 0; }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!rDrag) return;
+        rAccum -= (e.touches[0].clientX - rStartX); rStartX = e.touches[0].clientX;
+        if (Math.abs(rAccum) >= 10) { const s = Math.trunc(rAccum / 10); rAccum -= s * 10; adjustActiveParam(s); }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { rDrag = false; });
+
+      // ===================== 11. UI UPDATES & SHEETS =====================
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastBox.textContent = msg;
+        els.toastBox.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { els.toastBox.style.opacity = '0'; }, 2000);
+      }
+
+      function openSheet(id) {
+        document.querySelectorAll('.spring-sheet').forEach(s => s.classList.remove('open'));
+        $(id).classList.add('open');
+      }
+      function closeSheet(id) { $(id).classList.remove('open'); }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeSheet(btn.dataset.close));
+      });
+
+      function updateLensBadge() {
+        const mm = Math.round(state.targetZoom * 24);
+        const isOptical = state.sourceMode === 'camera' && state.hwZoomCap && state.targetZoom <= state.hwZoomCap.max;
+        const prefix = isOptical ? 'OPTICAL TELE' : (state.targetZoom >= 2.5 ? 'DIGITAL TELE' : 'LENS');
+        els.lensHwBadge.textContent = `${prefix} • ${mm}mm`;
+      }
+
+      function updateQualityUI() {
+        const r = state.resMap[state.resKey];
+        const tier = state.bitrate >= 32000000 ? 'PRO' : state.bitrate >= 16000000 ? 'HQ' : 'STD';
+        els.qualityBadgeText.textContent = `${r.label} • ${state.fps} • ${tier}`;
+        const mbPerMin = Math.round((state.bitrate * 60) / 8 / 1024 / 1024);
+        $('quality-est-text').textContent = `Ước tính: ~${mbPerMin} MB / phút (${r.w}×${r.h})`;
+      }
+
+      function renderLutGrid() {
+        const grid = $('lut-grid');
+        grid.innerHTML = state.lutList.map(l => {
+          const active = l.id === state.activeLutId;
+          const preview = l.thumb
+            ? `<img src="${l.thumb}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-white/20"/>`
+            : `<span class="w-8 h-8 rounded-lg shrink-0 border border-white/20" style="background:linear-gradient(135deg,${l.badge},#18181b)"></span>`;
+          return `
+            <div data-lut="${l.id}" class="lut-card lg-pill ${active ? 'lg-pill-active' : ''} rounded-xl p-2 flex items-center justify-between gap-2 cursor-pointer">
+              <div class="flex items-center gap-2 min-w-0">
+                ${preview}
+                <div class="truncate">
+                  <div class="text-[11px] font-bold truncate">${l.name}</div>
+                  <div class="text-[9px] font-mono opacity-70">${l.custom ? 'Tùy chỉnh' : 'Cinema 3D'}</div>
+                </div>
+              </div>
+              ${l.custom ? `<button data-del-lut="${l.id}" class="del-lut-btn text-[10px] px-1.5 py-0.5 rounded bg-red-500/25 text-red-300">✕</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.lut-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.classList.contains('del-lut-btn')) return;
+            state.activeLutId = card.dataset.lut;
+            uploadActiveLUT();
+            renderLutGrid();
+            updateUI();
+          });
+        });
+
+        document.querySelectorAll('.del-lut-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delLut;
+            state.lutList = state.lutList.filter(x => x.id !== id);
+            if (state.activeLutId === id) state.activeLutId = 'rec709';
+            uploadActiveLUT();
+            renderLutGrid();
+            updateUI();
+          });
+        });
+      }
+
+      function updateUI() {
+        els.valIso.textContent = state.isoAuto ? 'AUTO' : state.iso;
+        const sh = state.shutterSteps[state.shutterIndex];
+        els.valShutter.textContent = state.shutterAuto ? 'AUTO' : `1/${sh}`;
+        els.valEv.textContent = (state.ev > 0 ? '+' : '') + state.ev.toFixed(1);
+        els.valWb.textContent = state.wbAuto ? 'AUTO' : `${state.wb}K`;
+        els.valFocus.textContent = state.focusAuto ? 'AF' : (state.focusDist >= 9.8 ? '∞' : `${state.focusDist.toFixed(1)}m`);
+
+        const lut = state.lutList.find(l => l.id === state.activeLutId) || state.lutList[0];
+        if (lut) els.valLut.textContent = lut.short;
+
+        let isAuto = false, txt = '';
+        if (state.activeParam === 'iso') { isAuto = state.isoAuto; txt = `ISO: ${isAuto ? 'AUTO' : state.iso}`; }
+        else if (state.activeParam === 'shutter') { isAuto = state.shutterAuto; txt = `TỐC: ${isAuto ? 'AUTO' : `1/${sh}`}`; }
+        else if (state.activeParam === 'ev') { isAuto = state.ev === 0; txt = `EV: ${(state.ev > 0 ? '+' : '') + state.ev.toFixed(1)}`; }
+        else if (state.activeParam === 'wb') { isAuto = state.wbAuto; txt = `WB: ${isAuto ? 'AUTO' : `${state.wb}K`}`; }
+        else if (state.activeParam === 'focus') { isAuto = state.focusAuto; txt = `FOCUS: ${isAuto ? 'AF' : `MF ${state.focusDist.toFixed(1)}m`}`; }
+
+        els.rulerReadout.textContent = txt;
+        els.autoManText.textContent = isAuto ? 'AUTO' : 'MAN';
+        els.btnAutoMan.classList.toggle('lg-pill-active', !isAuto);
+
+        // Live Badges
+        const badges = [];
+        if (state.aspectKey !== 'full') badges.push(`KHUNG ${state.aspectKey}`);
+        if (lut && lut.id !== 'rec709') badges.push(`LUT: ${lut.short} ${state.lutIntensity}%`);
+        if (state.temp !== 0 || state.tint !== 0 || state.sat !== 100 || state.contrast !== 100) badges.push('COLOR LIVE');
+        if (state.eis) badges.push('EIS');
+        if (state.zebra) badges.push('ZEBRA');
+        if (state.peaking) badges.push('PEAKING');
+        els.activeBadges.innerHTML = badges
+          .map(b => `<span class="px-1.5 py-0.5 rounded-md bg-black/60 border border-amber-400/40 text-[9px] font-mono text-amber-300 backdrop-blur-md">${b}</span>`)
+          .join('');
+
+        $('tool-framing').textContent = state.aspectKey === 'full' ? '🖼️ Khung: Full' : `🖼️ ${state.aspectKey}`;
+        $('tool-framing').classList.toggle('lg-pill-active', state.aspectKey !== 'full');
+        const gLabels = { off: 'Lưới: Tắt', thirds: 'Lưới: 1/3', golden: 'Lưới: Vàng', diag: 'Lưới: Chéo', safe: 'Safe Zone' };
+        $('tool-grid').textContent = gLabels[state.gridMode] || 'Lưới';
+        $('tool-grid').classList.toggle('lg-pill-active', state.gridMode !== 'off');
+
+        updateLensBadge();
+        updateQualityUI();
+        drawRuler();
+      }
+
+      // ===================== 11B. FRAMING, FRAME PICKER & AI DIRECTOR =====================
+      function getAspectCropRect(w, h, key) {
+        const map = { '16:9': 16 / 9, '9:16': 9 / 16, '2.39:1': 2.39, '4:5': 4 / 5, '4:3': 4 / 3, '1:1': 1 };
+        const target = map[key];
+        if (!target) return { x: 0, y: 0, w, h };
+        const cur = w / h;
+        if (cur > target) {
+          const nw = Math.round(h * target);
+          return { x: Math.round((w - nw) / 2), y: 0, w: nw, h };
+        } else {
+          const nh = Math.round(w / target);
+          return { x: 0, y: Math.round((h - nh) / 2), w, h: nh };
+        }
+      }
+
+      function renderFilmstrip() {
+        const strip = $('frame-filmstrip');
+        const actions = $('frame-actions');
+        if (state.frames.length === 0) {
+          strip.innerHTML = '<div class="text-[11px] text-zinc-500 w-full text-center">Chụp nhanh khung hình từ camera hoặc tải ảnh mẫu để chọn</div>';
+          actions.classList.add('hidden');
+          actions.classList.remove('grid');
+          return;
+        }
+        strip.innerHTML = state.frames.map(f => {
+          const active = f.id === state.selectedFrameId;
+          return `
+            <button data-fid="${f.id}" class="film-item relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 ${active ? 'border-amber-400 scale-105' : 'border-white/20'} transition-transform">
+              <img src="${f.url}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-mono text-white text-center truncate px-1">${f.label}</span>
+            </button>
+          `;
+        }).join('');
+        actions.classList.remove('hidden');
+        actions.classList.add('grid');
+
+        document.querySelectorAll('.film-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedFrameId = Number(btn.dataset.fid);
+            renderFilmstrip();
+          });
+        });
+      }
+
+      function captureKeyframe() {
+        playSFX('shutter');
+        const url = els.glCanvas.toDataURL('image/jpeg', 0.85);
+        const item = { id: Date.now(), url, label: `Khung #${state.frames.length + 1}` };
+        state.frames.unshift(item);
+        state.selectedFrameId = item.id;
+        renderFilmstrip();
+        showToast('Đã chụp khung ảnh vào Filmstrip');
+      }
+
+      function analyzeImageStats(imgEl) {
+        const c = document.createElement('canvas');
+        c.width = 96; c.height = 96;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0, 96, 96);
+        const d = ctx.getImageData(0, 0, 96, 96).data;
+        let sumL = 0, sumL2 = 0, sumR = 0, sumG = 0, sumB = 0;
+        const n = d.length / 4;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+          sumL += l; sumL2 += l * l; sumR += r; sumG += g; sumB += b;
+        }
+        const avgL = sumL / n;
+        const stdL = Math.sqrt(Math.max(0, sumL2 / n - avgL * avgL));
+        const warmth = (sumR - sumB) / n;
+        return { avgL: Math.round(avgL), contrast: Math.round(stdL), warmth: Math.round(warmth) };
+      }
+
+      function localAIDirector(stats, preset) {
+        const isDark = stats.avgL < 85;
+        const isBright = stats.avgL > 170;
+        let iso = isDark ? 1600 : isBright ? 100 : 400;
+        let shutter = state.fps * 2; // 180-degree shutter rule
+        let ev = isDark ? 0.6 : isBright ? -0.5 : 0.0;
+        let wb = stats.warmth > 18 ? 4800 : stats.warmth < -18 ? 6400 : 5600;
+        let temp = 0, tint = 0, sat = 108, contrast = 106, lutId = 'warmvlog', lutIntensity = 70, aspect = '16:9';
+        let advice = `Ánh sáng trung bình (${stats.avgL}/255). Khuyên dùng tốc 1/${shutter} theo quy tắc góc màn trập 180° để chuyển động mượt chuẩn điện ảnh.`;
+
+        if (preset.includes('Phố đêm')) {
+          iso = 1600; ev = 0.3; wb = 4400; temp = -14; tint = 8; sat = 115; contrast = 114; lutId = 'tealorange'; lutIntensity = 80; aspect = '2.39:1';
+          advice = 'Cảnh đêm: nâng ISO 1600, hạ nhiệt màu xuống 4400K kết hợp LUT Teal & Orange và khung 2.39:1 để nổi bật ánh đèn neon.';
+        } else if (preset.includes('cà phê')) {
+          iso = 640; wb = 5800; temp = 16; tint = 4; sat = 105; contrast = 104; lutId = 'kodak2383'; lutIntensity = 75; aspect = '4:5';
+          advice = 'Không gian quán cà phê: tăng nhẹ độ ấm (+16) cùng LUT Kodak 2383 giúp tông da và ánh đèn vàng mềm mại, giàu cảm xúc.';
+        } else if (preset.includes('Phỏng vấn')) {
+          iso = 400; wb = 5400; temp = 4; tint = 0; sat = 102; contrast = 105; lutId = 'fujiclassic'; lutIntensity = 60; aspect = '16:9';
+          advice = 'Phỏng vấn trong nhà: giữ màu da trung thực với WB 5400K, LUT Fuji Classic cường độ 60% và khóa nét vào mắt chủ thể.';
+        } else if (preset.includes('Review')) {
+          iso = 200; wb = 5600; temp = 0; tint = 0; sat = 110; contrast = 108; lutId = 'rec709'; lutIntensity = 100; aspect = '9:16';
+          advice = 'Review sản phẩm: ưu tiên màu chuẩn REC.709, độ nét cao và khung dọc 9:16 tối ưu cho TikTok / Reels.';
+        } else if (preset.includes('Du lịch')) {
+          iso = 100; wb = 5800; temp = 10; tint = -4; sat = 118; contrast = 110; lutId = 'tealorange'; lutIntensity = 70; aspect = '2.39:1';
+          advice = 'Du lịch ngoài trời: hạ ISO 100 để giữ chi tiết bầu trời, tăng bão hòa nhẹ và dùng khung 2.39:1 tạo cảm giác điện ảnh.';
+        }
+        return { iso, shutter, ev, wb, focus: 'AF', temp, tint, sat, contrast, lutId, lutIntensity, aspect, advice, engine: 'AI CỤC BỘ (OFFLINE)' };
+      }
+
+      async function runAIDirector() {
+        const btn = $('btn-ai-analyze');
+        const btnTxt = $('ai-btn-text');
+        btn.disabled = true;
+        btnTxt.textContent = 'Đang phân tích...';
+
+        try {
+          let dataUrl = '';
+          let imgForStats = els.glCanvas;
+          if (state.aiSourceFrameId) {
+            const f = state.frames.find(x => x.id === state.aiSourceFrameId);
+            if (f) {
+              dataUrl = f.url;
+              const tmpImg = new Image();
+              await new Promise(res => { tmpImg.onload = res; tmpImg.src = f.url; });
+              imgForStats = tmpImg;
+            }
+          }
+          if (!dataUrl) {
+            dataUrl = els.glCanvas.toDataURL('image/jpeg', 0.72);
+            $('ai-source-thumb').src = dataUrl;
+          }
+
+          const stats = analyzeImageStats(imgForStats);
+          const base64 = dataUrl.split(',')[1];
+          const customNote = $('ai-custom-prompt').value.trim();
+
+          const apiKey = state.geminiApiKey || '';
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+          const prompt = `Bạn là đạo diễn hình ảnh (DOP) chuyên quay Vlog. Hãy phân tích ảnh đính kèm (độ sáng TB ${stats.avgL}/255, tương phản ${stats.contrast}, độ ấm ${stats.warmth}) cho mục tiêu: "${state.aiPreset}". Ghi chú thêm: "${customNote || 'Không'}". FPS hiện tại: ${state.fps}.
+Trả về JSON với các thông số tối ưu: iso (50-6400), shutter (24,30,48,60,120,250,500,1000), ev (-3 đến 3), wb (2800-9000), temp (-100 đến 100), tint (-100 đến 100), sat (60-150), contrast (80-130), lutId (chọn 1 trong: rec709, cinelog, tealorange, warmvlog, fujiclassic, kodak2383, cybernight, bwnoir), lutIntensity (0-100), aspect (chọn 1 trong: full, 16:9, 9:16, 2.39:1, 4:5, 4:3, 1:1), advice (lời khuyên ngắn gọn 2 câu bằng tiếng Việt).`;
+
+          const payload = {
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  iso: { type: 'INTEGER' },
+                  shutter: { type: 'INTEGER' },
+                  ev: { type: 'NUMBER' },
+                  wb: { type: 'INTEGER' },
+                  temp: { type: 'INTEGER' },
+                  tint: { type: 'INTEGER' },
+                  sat: { type: 'INTEGER' },
+                  contrast: { type: 'INTEGER' },
+                  lutId: { type: 'STRING' },
+                  lutIntensity: { type: 'INTEGER' },
+                  aspect: { type: 'STRING' },
+                  advice: { type: 'STRING' }
+                }
+              }
+            }
+          };
+
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!resp.ok) throw new Error('API unavailable');
+          const json = await resp.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty response');
+
+          const parsed = JSON.parse(rawText);
+          state.aiResult = { ...parsed, engine: 'GEMINI 3 FLASH AI' };
+        } catch (err) {
+          // Smart local AI fallback
+          const stats = analyzeImageStats(els.glCanvas);
+          state.aiResult = localAIDirector(stats, state.aiPreset);
+        } finally {
+          btn.disabled = false;
+          btnTxt.textContent = 'Phân tích';
+          renderAIResult();
+        }
+      }
+
+      function renderAIResult() {
+        const r = state.aiResult;
+        if (!r) return;
+        $('ai-result-card').classList.remove('hidden');
+        $('ai-result-card').classList.add('flex');
+        $('ai-engine-badge').textContent = `✨ ${r.engine}`;
+        $('ai-advice-text').textContent = r.advice;
+
+        const curSh = state.shutterAuto ? 'AUTO' : `1/${state.shutterSteps[state.shutterIndex]}`;
+        const rows = [
+          ['ISO', state.isoAuto ? 'AUTO' : state.iso, r.iso],
+          ['TỐC', curSh, `1/${r.shutter}`],
+          ['EV / WB', `${state.ev.toFixed(1)} / ${state.wb}K`, `${Number(r.ev).toFixed(1)} / ${r.wb}K`],
+          ['MÀU (T/Ti)', `${state.temp}/${state.tint}`, `${r.temp}/${r.tint}`],
+          ['LUT', `${els.valLut.textContent} ${state.lutIntensity}%`, `${r.lutId.toUpperCase()} ${r.lutIntensity}%`],
+          ['KHUNG HÌNH', state.aspectKey.toUpperCase(), String(r.aspect).toUpperCase()],
+        ];
+        $('ai-compare-grid').innerHTML = rows.map(([k, cur, sug]) => `
+          <div class="bg-black/40 border border-white/10 rounded-xl px-2 py-1.5 flex flex-col">
+            <span class="text-[9px] text-zinc-400">${k}</span>
+            <span class="text-zinc-400 line-through text-[9px]">${cur}</span>
+            <span class="text-amber-300 font-bold">${sug}</span>
+          </div>
+        `).join('');
+      }
+
+      function applyAISettings(scope = 'all') {
+        const r = state.aiResult;
+        if (!r) return;
+        if (scope === 'all' || scope === 'exp') {
+          state.isoAuto = false; state.iso = Math.max(50, Math.min(6400, Number(r.iso) || 400));
+          state.shutterAuto = false;
+          let bestIdx = 3, bestDiff = 99999;
+          state.shutterSteps.forEach((s, idx) => {
+            const d = Math.abs(s - (Number(r.shutter) || 60));
+            if (d < bestDiff) { bestDiff = d; bestIdx = idx; }
+          });
+          state.shutterIndex = bestIdx;
+          state.ev = Math.max(-3, Math.min(3, Number(r.ev) || 0));
+          state.wbAuto = false; state.wb = Math.max(2800, Math.min(9000, Number(r.wb) || 5600));
+        }
+        if (scope === 'all' || scope === 'color') {
+          state.temp = Math.max(-100, Math.min(100, Number(r.temp) || 0));
+          state.tint = Math.max(-100, Math.min(100, Number(r.tint) || 0));
+          state.sat = Math.max(0, Math.min(200, Number(r.sat) || 100));
+          state.contrast = Math.max(50, Math.min(150, Number(r.contrast) || 100));
+          $('inp-temp').value = state.temp; $('lbl-temp').textContent = `${state.temp} (${Math.round(5600 + state.temp * 30)}K)`;
+          $('inp-tint').value = state.tint; $('lbl-tint').textContent = `${state.tint}`;
+          $('inp-sat').value = state.sat; $('lbl-sat').textContent = `${state.sat}%`;
+          $('inp-con').value = state.contrast; $('lbl-con').textContent = `${state.contrast}%`;
+          if (state.lutList.some(l => l.id === r.lutId)) {
+            state.activeLutId = r.lutId;
+            state.lutIntensity = Math.max(0, Math.min(100, Number(r.lutIntensity) || 80));
+            $('inp-lut-intensity').value = state.lutIntensity;
+            $('lbl-lut-intensity').textContent = `${state.lutIntensity}%`;
+            uploadActiveLUT();
+            renderLutGrid();
+          }
+        }
+        if (scope === 'all' || scope === 'frame') {
+          const validAspects = ['full', '16:9', '9:16', '2.39:1', '4:5', '4:3', '1:1'];
+          if (validAspects.includes(r.aspect)) {
+            state.aspectKey = r.aspect;
+            document.querySelectorAll('.aspect-btn').forEach(b => b.classList.toggle('lg-pill-active', b.dataset.aspect === state.aspectKey));
+          }
+        }
+        updateUI();
+        showToast(scope === 'all' ? 'Đã áp dụng toàn bộ Setting từ AI!' : 'Đã áp dụng gợi ý AI!');
+      }
+
+      // ===================== 12. RECORDING & PHOTO CAPTURE =====================
+      let mediaRecorder = null, recordedChunks = [];
+
+      function populateCodecs() {
+        const candidates = [
+          { mime: 'video/mp4', label: 'MP4 (H.264/AAC)' },
+          { mime: 'video/webm;codecs=vp9,opus', label: 'WebM (VP9 • Cao)' },
+          { mime: 'video/webm;codecs=h264,opus', label: 'WebM (H.264)' },
+          { mime: 'video/webm', label: 'WebM (Chuẩn)' },
+        ];
+        const sel = $('q-codec-select');
+        sel.innerHTML = '';
+        let firstValid = 'video/webm';
+        candidates.forEach(c => {
+          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(c.mime)) {
+            const opt = document.createElement('option');
+            opt.value = c.mime;
+            opt.textContent = c.label;
+            sel.appendChild(opt);
+            if (sel.options.length === 1) firstValid = c.mime;
+          }
+        });
+        state.mimeType = firstValid;
+      }
+
+      function startRecording() {
+        try {
+          playSFX('rec');
+          const stream = els.glCanvas.captureStream(state.fps);
+          const tracks = [...stream.getVideoTracks()];
+          if (mediaStream && mediaStream.getAudioTracks().length > 0) {
+            tracks.push(...mediaStream.getAudioTracks());
+          }
+          const combined = new MediaStream(tracks);
+
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(combined, {
+            mimeType: MediaRecorder.isTypeSupported(state.mimeType) ? state.mimeType : undefined,
+            videoBitsPerSecond: state.bitrate,
+          });
+
+          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const isMp4 = state.mimeType.includes('mp4');
+            const blob = new Blob(recordedChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const thumb = els.glCanvas.toDataURL('image/jpeg', 0.6);
+            state.mediaItems.unshift({
+              id: Date.now(),
+              type: 'video',
+              ext: isMp4 ? 'mp4' : 'webm',
+              url,
+              thumb,
+              duration: els.timecodeText.textContent,
+              meta: `${state.resMap[state.resKey].label} ${state.fps}FPS • ${Math.round(state.targetZoom * 24)}mm`,
+            });
+            updateGalleryUI();
+            showToast('Đã lưu Video vào Thư viện');
+          };
+
+          mediaRecorder.start(250);
+          state.isRecording = true;
+          state.isPaused = false;
+          state.recordStartTime = Date.now();
+          state.recordPausedElapsed = 0;
+
+          els.btnRecord.classList.add('recording');
+          els.viewfinderShell.classList.add('is-recording');
+          els.btnPause.classList.remove('hidden');
+          els.btnPause.classList.add('flex');
+          els.recLed.className = 'w-2 h-2 rounded-full bg-red-500 rec-led-blink';
+
+          state.timerInterval = setInterval(() => {
+            if (!state.isPaused) {
+              const ms = Date.now() - state.recordStartTime + state.recordPausedElapsed;
+              const s = Math.floor(ms / 1000);
+              const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+              const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+              const ss = String(s % 60).padStart(2, '0');
+              els.timecodeText.textContent = `${hh}:${mm}:${ss}`;
+            }
+          }, 200);
+        } catch (err) {
+          showToast('Trình duyệt không hỗ trợ ghi hình định dạng này');
+        }
+      }
+
+      function stopRecording() {
+        playSFX('rec');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        state.isRecording = false;
+        state.isPaused = false;
+        clearInterval(state.timerInterval);
+        els.btnRecord.classList.remove('recording');
+        els.viewfinderShell.classList.remove('is-recording');
+        els.btnPause.classList.add('hidden');
+        els.btnPause.classList.remove('flex');
+        els.recLed.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        els.timecodeText.textContent = '00:00:00';
+      }
+
+      function updateGalleryUI() {
+        els.gallerySubtitle.textContent = `${state.mediaItems.length} tệp đã lưu`;
+        if (state.mediaItems.length > 0) {
+          els.galleryThumb.src = state.mediaItems[0].thumb;
+          els.galleryThumb.classList.remove('hidden');
+          els.galleryEmptyIcon.classList.add('hidden');
+          els.galleryCount.textContent = state.mediaItems.length;
+          els.galleryCount.classList.remove('hidden');
+
+          els.galleryList.innerHTML = state.mediaItems.map(item => `
+            <div class="lg-pill rounded-2xl p-2.5 flex flex-col gap-2">
+              ${item.type === 'video'
+                ? `<video src="${item.url}" controls class="w-full rounded-xl bg-black max-h-56"></video>`
+                : `<img src="${item.url}" class="w-full rounded-xl bg-black max-h-56 object-contain" />`}
+              <div class="flex items-center justify-between px-1">
+                <div>
+                  <div class="text-xs font-bold text-white tabular-nums">${item.type === 'video' ? item.duration : 'ẢNH PNG'}</div>
+                  <div class="text-[10px] text-amber-300 font-mono">${item.meta}</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <a href="${item.url}" download="CineVlog_${item.id}.${item.ext}" class="px-2.5 py-1 rounded-lg bg-amber-400 text-black text-[11px] font-bold">Tải .${item.ext}</a>
+                  <button data-del="${item.id}" class="del-media-btn px-2 py-1 rounded-lg bg-red-500/25 text-red-300 text-[11px] font-semibold">Xóa</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          document.querySelectorAll('.del-media-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.mediaItems = state.mediaItems.filter(x => x.id !== Number(btn.dataset.del));
+              updateGalleryUI();
+            });
+          });
+        } else {
+          els.galleryThumb.classList.add('hidden');
+          els.galleryEmptyIcon.classList.remove('hidden');
+          els.galleryCount.classList.add('hidden');
+          els.galleryList.innerHTML = '<div class="text-center text-zinc-400 text-xs py-12">Chưa có video hoặc ảnh nào.</div>';
+        }
+      }
+
+      // ===================== 13. EVENT BINDINGS =====================
+      $('btn-fullscreen').addEventListener('click', () => {
+        els.phoneFrame.classList.toggle('is-fullscreen');
+        setTimeout(drawRuler, 420);
+      });
+
+      $('btn-iris-standby').addEventListener('click', () => setIrisState(!state.irisClosed));
+      els.irisOverlay.addEventListener('click', () => { if (state.irisClosed) setIrisState(false); });
+
+      $('btn-quality-badge').addEventListener('click', () => openSheet('quality-sheet'));
+      $('btn-settings').addEventListener('click', () => openSheet('settings-sheet'));
+      $('btn-gallery').addEventListener('click', () => openSheet('gallery-drawer'));
+      $('btn-lens-hw').addEventListener('click', () => { renderHwLensSheet(); openSheet('lens-hw-sheet'); });
+      $('tool-color').addEventListener('click', () => openSheet('color-sheet'));
+      $('tool-lut').addEventListener('click', () => { renderLutGrid(); openSheet('lut-sheet'); });
+      $('btn-param-lut').addEventListener('click', () => { renderLutGrid(); openSheet('lut-sheet'); });
+
+      // AI Director & Framing Studio Triggers
+      const openAIDirector = (frameId = null) => {
+        state.aiSourceFrameId = frameId;
+        if (frameId) {
+          const f = state.frames.find(x => x.id === frameId);
+          if (f) {
+            $('ai-source-thumb').src = f.url;
+            $('ai-source-title').textContent = `Phân tích: ${f.label}`;
+            $('ai-source-sub').textContent = 'Gợi ý setting khớp phong cách khung ảnh đã chọn';
+            $('btn-ai-use-live').classList.remove('hidden');
+          }
+        } else {
+          $('ai-source-thumb').src = els.glCanvas.toDataURL('image/jpeg', 0.6);
+          $('ai-source-title').textContent = 'Khung hình Camera trực tiếp';
+          $('ai-source-sub').textContent = 'Tự động phân tích ánh sáng & màu sắc hiện tại';
+          $('btn-ai-use-live').classList.add('hidden');
+        }
+        openSheet('ai-sheet');
+      };
+
+      $('btn-ai-fab').addEventListener('click', () => openAIDirector(null));
+      $('tool-ai').addEventListener('click', () => openAIDirector(null));
+      $('btn-ai-use-live').addEventListener('click', () => openAIDirector(null));
+      $('tool-framing').addEventListener('click', () => { renderFilmstrip(); openSheet('framing-sheet'); });
+
+      document.querySelectorAll('.ai-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.aiPreset = btn.dataset.preset;
+          document.querySelectorAll('.ai-preset-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+        });
+      });
+      $('btn-ai-analyze').addEventListener('click', runAIDirector);
+      $('btn-ai-apply-all').addEventListener('click', () => { applyAISettings('all'); closeSheet('ai-sheet'); });
+      $('btn-ai-apply-exp').addEventListener('click', () => applyAISettings('exp'));
+      $('btn-ai-apply-color').addEventListener('click', () => applyAISettings('color'));
+      $('btn-ai-apply-frame').addEventListener('click', () => applyAISettings('frame'));
+
+      // Framing Studio Events
+      document.querySelectorAll('.aspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.aspectKey = btn.dataset.aspect;
+          document.querySelectorAll('.aspect-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+          updateUI();
+        });
+      });
+      document.querySelectorAll('.mask-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.maskOpacity = parseFloat(btn.dataset.mask);
+          document.querySelectorAll('.mask-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+        });
+      });
+      $('grid-mode-select').addEventListener('change', (e) => {
+        state.gridMode = e.target.value;
+        updateUI();
+      });
+      $('btn-capture-keyframe').addEventListener('click', captureKeyframe);
+      $('file-frame-upload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const item = { id: Date.now(), url: reader.result, label: file.name.slice(0, 10) };
+          state.frames.unshift(item);
+          state.selectedFrameId = item.id;
+          renderFilmstrip();
+          showToast('Đã thêm ảnh vào Frame Picker');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('btn-frame-to-ai').addEventListener('click', () => {
+        if (!state.selectedFrameId) return;
+        openAIDirector(state.selectedFrameId);
+      });
+      $('btn-frame-to-lut').addEventListener('click', () => {
+        const f = state.frames.find(x => x.id === state.selectedFrameId);
+        if (!f) return;
+        const img = new Image();
+        img.onload = () => {
+          const lut = createLUTFromPhoto(img, f.label);
+          state.lutList.unshift(lut);
+          state.activeLutId = lut.id;
+          uploadActiveLUT();
+          renderLutGrid();
+          updateUI();
+          showToast(`Đã trích xuất LUT từ ${f.label}`);
+        };
+        img.src = f.url;
+      });
+      $('btn-frame-download').addEventListener('click', () => {
+        const f = state.frames.find(x => x.id === state.selectedFrameId);
+        if (!f) return;
+        const img = new Image();
+        img.onload = () => {
+          const rect = getAspectCropRect(img.width, img.height, state.aspectKey);
+          const c = document.createElement('canvas');
+          c.width = rect.w; c.height = rect.h;
+          c.getContext('2d').drawImage(img, rect.x, rect.y, rect.w, rect.h, 0, 0, rect.w, rect.h);
+          const a = document.createElement('a');
+          a.href = c.toDataURL('image/png');
+          a.download = `CineVlog_Thumbnail_${state.aspectKey.replace(':', 'x')}_${Date.now()}.png`;
+          a.click();
+          showToast('Đã cắt và tải Thumbnail PNG!');
+        };
+        img.src = f.url;
+      });
+
+      // GitHub Export & Personal Gemini API Key
+      $('set-api-key').value = state.geminiApiKey;
+      $('btn-save-api-key').addEventListener('click', () => {
+        state.geminiApiKey = $('set-api-key').value.trim();
+        localStorage.setItem('cinevlog_gemini_key', state.geminiApiKey);
+        showToast(state.geminiApiKey ? 'Đã lưu Gemini API Key cá nhân' : 'Đã xóa API Key');
+      });
+      $('btn-export-github').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        a.click();
+        showToast('Đã xuất file index.html sẵn sàng đưa lên GitHub!');
+      });
+
+      // Source Toggle
+      $('btn-source-toggle').addEventListener('click', () => {
+        triggerLensTransition(state.sourceMode === 'demo' ? 'LIVE CAM' : 'STUDIO', 'SWITCHING');
+        if (state.sourceMode === 'demo') initCamera();
+        else {
+          stopCameraStream();
+          state.sourceMode = 'demo';
+          els.sourceLabel.textContent = 'Demo Studio';
+          els.sourceDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          updateLensBadge();
+        }
+      });
+
+      // Lens Buttons (0.5x, 1x, 2x, 3x, 5x)
+      document.querySelectorAll('.lens-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const z = parseFloat(btn.dataset.zoom);
+          state.targetZoom = z;
+          els.zoomContinuous.value = z;
+          els.zoomContinuousVal.textContent = `${z.toFixed(1)}x`;
+          applyHardwareZoom(z);
+          document.querySelectorAll('.lens-btn').forEach(b => {
+            b.classList.remove('bg-amber-400', 'text-black');
+            b.classList.add('text-zinc-200');
+          });
+          btn.classList.add('bg-amber-400', 'text-black');
+          btn.classList.remove('text-zinc-200');
+          triggerLensTransition(`${btn.dataset.mm} ${btn.dataset.label}`, `f/2.0 • ${z}x`);
+          updateLensBadge();
+        });
+      });
+
+      $('btn-toggle-zoom-slider').addEventListener('click', () => {
+        els.zoomSliderWrap.classList.toggle('hidden');
+        els.zoomSliderWrap.classList.toggle('flex');
+      });
+
+      els.zoomContinuous.addEventListener('input', (e) => {
+        const z = parseFloat(e.target.value);
+        state.targetZoom = z;
+        els.zoomContinuousVal.textContent = `${z.toFixed(1)}x`;
+        applyHardwareZoom(z);
+        updateLensBadge();
+      });
+
+      // Mouse Wheel Zoom on Viewfinder
+      els.glCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const next = Math.max(0.5, Math.min(10, state.targetZoom + (e.deltaY < 0 ? 0.25 : -0.25)));
+        state.targetZoom = Math.round(next * 10) / 10;
+        els.zoomContinuous.value = state.targetZoom;
+        els.zoomContinuousVal.textContent = `${state.targetZoom.toFixed(1)}x`;
+        applyHardwareZoom(state.targetZoom);
+        updateLensBadge();
+      }, { passive: false });
+
+      // Tap-to-Focus
+      els.glCanvas.addEventListener('click', (e) => {
+        const rect = els.glCanvas.getBoundingClientRect();
+        els.focusReticle.style.left = `${((e.clientX - rect.left) / rect.width) * 100}%`;
+        els.focusReticle.style.top  = `${((e.clientY - rect.top) / rect.height) * 100}%`;
+        els.focusReticle.classList.remove('hidden', 'focus-box-anim');
+        void els.focusReticle.offsetWidth;
+        els.focusReticle.classList.add('focus-box-anim');
+      });
+
+      // Live Color Grading Sliders
+      const bindColor = (id, key, lblId, fmt) => {
+        $(id).addEventListener('input', (e) => {
+          state[key] = Number(e.target.value);
+          $(lblId).textContent = fmt(state[key]);
+          updateUI();
+        });
+      };
+      bindColor('inp-temp', 'temp', 'lbl-temp', v => `${v > 0 ? '+' : ''}${v} (${Math.round(5600 + v * 30)}K)`);
+      bindColor('inp-tint', 'tint', 'lbl-tint', v => `${v > 0 ? '+' : ''}${v}`);
+      bindColor('inp-sat',  'sat',  'lbl-sat',  v => `${v}%`);
+      bindColor('inp-con',  'contrast', 'lbl-con', v => `${v}%`);
+
+      // A/B Compare Hold
+      const abBtn = $('btn-ab-compare');
+      const setAB = (v) => { state.abCompare = v; abBtn.classList.toggle('lg-pill-active', v); };
+      abBtn.addEventListener('pointerdown', () => setAB(true));
+      window.addEventListener('pointerup', () => { if (state.abCompare) setAB(false); });
+
+      $('btn-reset-color').addEventListener('click', () => {
+        state.temp = 0; state.tint = 0; state.sat = 100; state.contrast = 100;
+        $('inp-temp').value = 0; $('lbl-temp').textContent = '0 (5600K)';
+        $('inp-tint').value = 0; $('lbl-tint').textContent = '0';
+        $('inp-sat').value = 100; $('lbl-sat').textContent = '100%';
+        $('inp-con').value = 100; $('lbl-con').textContent = '100%';
+        updateUI();
+        showToast('Đã đặt lại màu gốc');
+      });
+
+      $('btn-save-color-lut').addEventListener('click', () => {
+        const t = state.temp / 100, ti = state.tint / 100, s = state.sat / 100, c = state.contrast / 100;
+        const data = generateLUTData((r, g, b) => {
+          let ro = r + t * 0.16 + ti * 0.10;
+          let go = g - ti * 0.09;
+          let bo = b - t * 0.16 + ti * 0.06;
+          ro = (ro - 0.5) * c + 0.5;
+          go = (go - 0.5) * c + 0.5;
+          bo = (bo - 0.5) * c + 0.5;
+          const l = 0.299 * ro + 0.587 * go + 0.114 * bo;
+          return [l + (ro - l) * s, l + (go - l) * s, l + (bo - l) * s];
+        });
+        const newLut = {
+          id: 'custom_' + Date.now(),
+          name: `My Color #${state.lutList.length - 7}`,
+          short: 'MY',
+          badge: '#f43f5e',
+          custom: true,
+          data,
+        };
+        state.lutList.unshift(newLut);
+        state.activeLutId = newLut.id;
+        uploadActiveLUT();
+        renderLutGrid();
+        updateUI();
+        showToast('Đã lưu màu hiện tại thành LUT mới!');
+      });
+
+      // LUT Intensity & Imports
+      $('inp-lut-intensity').addEventListener('input', (e) => {
+        state.lutIntensity = Number(e.target.value);
+        $('lbl-lut-intensity').textContent = `${state.lutIntensity}%`;
+        updateUI();
+      });
+
+      $('file-cube-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const lut = parseCubeFile(reader.result, file.name);
+            state.lutList.unshift(lut);
+            state.activeLutId = lut.id;
+            uploadActiveLUT();
+            renderLutGrid();
+            updateUI();
+            showToast(`Đã thêm LUT: ${lut.name}`);
+          } catch (err) {
+            showToast('Lỗi đọc file .cube');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      $('file-photo-lut-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const lut = createLUTFromPhoto(img, file.name);
+          state.lutList.unshift(lut);
+          state.activeLutId = lut.id;
+          uploadActiveLUT();
+          renderLutGrid();
+          updateUI();
+          showToast(`Đã tạo LUT từ ảnh: ${lut.name}`);
+        };
+        img.src = URL.createObjectURL(file);
+        e.target.value = '';
+      });
+
+      // Quality Mode Buttons
+      document.querySelectorAll('.q-res-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.resKey = btn.dataset.res;
+          document.querySelectorAll('.q-res-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+          updateQualityUI();
+          if (state.sourceMode === 'camera') initCamera(state.selectedDeviceId);
+        });
+      });
+      document.querySelectorAll('.q-fps-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fps = Number(btn.dataset.fps);
+          document.querySelectorAll('.q-fps-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+          updateQualityUI();
+        });
+      });
+      document.querySelectorAll('.q-bit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bitrate = Number(btn.dataset.bit);
+          document.querySelectorAll('.q-bit-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+          updateQualityUI();
+        });
+      });
+      $('q-codec-select').addEventListener('change', (e) => { state.mimeType = e.target.value; });
+
+      // Parameter Strip & Auto/Man
+      document.querySelectorAll('.param-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeParam = btn.dataset.param;
+          document.querySelectorAll('.param-btn').forEach(b => { b.classList.remove('lg-pill-active'); b.classList.add('text-zinc-200'); });
+          btn.classList.add('lg-pill-active'); btn.classList.remove('text-zinc-200');
+          updateUI();
+        });
+      });
+      els.btnAutoMan.addEventListener('click', () => {
+        if (state.activeParam === 'iso') state.isoAuto = !state.isoAuto;
+        else if (state.activeParam === 'shutter') state.shutterAuto = !state.shutterAuto;
+        else if (state.activeParam === 'wb') state.wbAuto = !state.wbAuto;
+        else if (state.activeParam === 'focus') state.focusAuto = !state.focusAuto;
+        else if (state.activeParam === 'ev') state.ev = 0.0;
+        updateUI();
+      });
+
+      // Sub-toolbar toggles
+      $('tool-grid').addEventListener('click', function () {
+        const order = ['off', 'thirds', 'golden', 'diag', 'safe'];
+        state.gridMode = order[(order.indexOf(state.gridMode) + 1) % order.length];
+        $('grid-mode-select').value = state.gridMode;
+        updateUI();
+      });
+      $('tool-histo').addEventListener('click', function () {
+        state.histogram = !state.histogram;
+        els.histoBox.classList.toggle('hidden', !state.histogram);
+        this.classList.toggle('lg-pill-active', state.histogram);
+      });
+      $('tool-zebra').addEventListener('click', function () { state.zebra = !state.zebra; this.classList.toggle('lg-pill-active', state.zebra); updateUI(); });
+      $('tool-peaking').addEventListener('click', function () { state.peaking = !state.peaking; this.classList.toggle('lg-pill-active', state.peaking); updateUI(); });
+      $('tool-horizon').addEventListener('click', function () { state.horizon = !state.horizon; this.classList.toggle('lg-pill-active', state.horizon); });
+      $('tool-teleprompter').addEventListener('click', function () {
+        state.teleprompter = !state.teleprompter;
+        els.tpPanel.classList.toggle('hidden', !state.teleprompter);
+        els.tpPanel.classList.toggle('flex', state.teleprompter);
+        this.classList.toggle('lg-pill-active', state.teleprompter);
+      });
+
+      // Teleprompter controls
+      els.tpPlayBtn.addEventListener('click', () => { state.tpPlaying = !state.tpPlaying; els.tpPlayBtn.textContent = state.tpPlaying ? 'Dừng' : 'Chạy'; });
+      els.tpResetBtn.addEventListener('click', () => { els.tpScroll.scrollTop = 0; });
+      els.tpEditBtn.addEventListener('click', () => {
+        const editing = els.tpInput.classList.contains('hidden');
+        if (editing) {
+          state.tpPlaying = false; els.tpPlayBtn.textContent = 'Chạy';
+          els.tpInput.value = els.tpTextDisplay.textContent;
+          els.tpInput.classList.remove('hidden'); els.tpScroll.classList.add('hidden');
+          els.tpEditBtn.textContent = 'Xong';
+        } else {
+          els.tpTextDisplay.textContent = els.tpInput.value;
+          els.tpInput.classList.add('hidden'); els.tpScroll.classList.remove('hidden');
+          els.tpEditBtn.textContent = 'Sửa';
+        }
+      });
+      els.tpSpeed.addEventListener('input', e => { state.tpSpeed = Number(e.target.value); });
+      els.tpSize.addEventListener('input', e => { els.tpScroll.style.fontSize = `${e.target.value}px`; });
+
+      // Main Actions
+      els.btnRecord.addEventListener('click', () => { if (!state.isRecording) startRecording(); else stopRecording(); });
+      els.btnPause.addEventListener('click', () => {
+        if (!mediaRecorder) return;
+        if (!state.isPaused) {
+          mediaRecorder.pause(); state.isPaused = true;
+          state.recordPausedElapsed += Date.now() - state.recordStartTime;
+          els.iconPause.classList.add('hidden'); els.iconResume.classList.remove('hidden');
+          els.recLed.classList.remove('rec-led-blink');
+        } else {
+          mediaRecorder.resume(); state.isPaused = false;
+          state.recordStartTime = Date.now();
+          els.iconPause.classList.remove('hidden'); els.iconResume.classList.add('hidden');
+          els.recLed.classList.add('rec-led-blink');
+        }
+      });
+
+      $('btn-snapshot').addEventListener('click', () => {
+        playSFX('shutter');
+        els.snapshotFlash.style.opacity = '0.88';
+        setTimeout(() => { els.snapshotFlash.style.opacity = '0'; }, 120);
+        const url = els.glCanvas.toDataURL('image/png');
+        state.mediaItems.unshift({
+          id: Date.now(),
+          type: 'photo',
+          ext: 'png',
+          url,
+          thumb: url,
+          meta: `${Math.round(state.targetZoom * 24)}mm • LUT ${els.valLut.textContent}`,
+        });
+        updateGalleryUI();
+        showToast('Đã chụp ảnh PNG vào Thư viện');
+      });
+
+      $('btn-flip').addEventListener('click', () => {
+        state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+        state.selectedDeviceId = null;
+        triggerLensTransition(state.facingMode === 'user' ? 'FRONT' : 'REAR', 'CAMERA');
+        if (state.sourceMode === 'camera') initCamera();
+      });
+
+      // Settings
+      document.querySelectorAll('.glass-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          els.phoneFrame.classList.remove('glass-frosted', 'glass-minimal');
+          if (btn.dataset.glass === 'frosted') els.phoneFrame.classList.add('glass-frosted');
+          if (btn.dataset.glass === 'minimal') els.phoneFrame.classList.add('glass-minimal');
+          document.querySelectorAll('.glass-mode-btn').forEach(b => b.classList.remove('lg-pill-active'));
+          btn.classList.add('lg-pill-active');
+        });
+      });
+      $('set-sfx').addEventListener('change', e => { state.sfxEnabled = e.target.checked; });
+      $('set-eis').addEventListener('change', e => { state.eis = e.target.checked; updateUI(); });
+      $('set-zebra').addEventListener('input', e => {
+        state.zebraThreshold = Number(e.target.value);
+        $('set-zebra-val').textContent = `${state.zebraThreshold}%`;
+      });
+      $('btn-reset-all').addEventListener('click', () => {
+        state.isoAuto = true; state.iso = 400; state.shutterAuto = true; state.shutterIndex = 3;
+        state.ev = 0; state.wbAuto = true; state.wb = 5600; state.focusAuto = true; state.focusDist = 1.5;
+        state.temp = 0; state.tint = 0; state.sat = 100; state.contrast = 100;
+        state.activeLutId = 'rec709'; state.lutIntensity = 100; state.targetZoom = 1;
+        uploadActiveLUT(); renderLutGrid(); updateUI();
+        showToast('Đã đặt lại tất cả mặc định');
+      });
+
+      // ===================== 14. BOOTSTRAP =====================
+      window.addEventListener('resize', () => { resizeCanvases(); drawRuler(); });
+
+      buildIrisBlades();
+      initBuiltInLUTs();
+      initWebGL();
+      uploadActiveLUT();
+      populateCodecs();
+      renderLutGrid();
+      updateUI();
+      requestAnimationFrame(renderLoop);
+
+      // Startup Cinema Iris Opening Animation
+      setTimeout(() => setIrisState(false, true), 420);
+    })();
+  </script>
+</body>
+</html>
